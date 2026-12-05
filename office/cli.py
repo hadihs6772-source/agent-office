@@ -6,13 +6,22 @@
   python -m office payments                           read the blockchain for incoming USDT
   python -m office delivered TX_ID                    mark an order as delivered
   python -m office report                             cost vs. revenue
+
+Donation website (fully automatic via GitHub Actions):
+  python -m office publish                            agents write and publish one free article
+  python -m office deposits                           refresh content/deposits.json from the blockchain
+  python -m office build-site                         build the static site into ./site
 """
 from __future__ import annotations
 
 import argparse
 
-from .config import Settings
+from .config import ROOT, Settings
 from .ledger import Ledger
+
+POSTS_DIR = ROOT / "content" / "posts"
+DEPOSITS_FILE = ROOT / "content" / "deposits.json"
+SITE_DIR = ROOT / "site"
 
 DEFAULT_FOCUS = "freelancers, small online businesses and remote workers"
 
@@ -29,6 +38,9 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("payments")
     sub.add_parser("delivered").add_argument("tx_id")
     sub.add_parser("report")
+    sub.add_parser("publish")
+    sub.add_parser("deposits")
+    sub.add_parser("build-site")
     args = p.parse_args(argv)
 
     s = Settings.load()
@@ -83,3 +95,23 @@ def main(argv: list[str] | None = None) -> None:
         print(f"Revenue (USDT)  : {rev:.3f}")
         print(f"Net             : {rev - cost:.2f}")
         print(f"Wallet          : {s.owner_address}")
+
+    elif args.cmd == "publish":
+        from .llm import ClaudeLLM
+        from .publisher import publish_article
+
+        llm = ClaudeLLM(ledger, s.max_usd_per_run)
+        publish_article(llm, POSTS_DIR)
+        print(f"API spend: ${llm.spent:.4f}")
+
+    elif args.cmd == "deposits":
+        from .site import refresh_deposits
+
+        deps = refresh_deposits(s.owner_address, DEPOSITS_FILE, s.trongrid_api_key)
+        print(f"{len(deps)} donation(s) on record.")
+
+    elif args.cmd == "build-site":
+        from .site import build_site
+
+        build_site(POSTS_DIR, DEPOSITS_FILE, SITE_DIR, s.owner_address)
+        print(f"site built in {SITE_DIR}")
