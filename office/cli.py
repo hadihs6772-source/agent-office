@@ -1,0 +1,85 @@
+"""Command line for the office.
+
+  python -m office run [--focus "..."] [--shifts N]   agents produce products (needs Claude API access)
+  python -m office list                               list products and their status
+  python -m office approve ID | reject ID             your decision before anything is sold
+  python -m office payments                           read the blockchain for incoming USDT
+  python -m office delivered TX_ID                    mark an order as delivered
+  python -m office report                             cost vs. revenue
+"""
+from __future__ import annotations
+
+import argparse
+
+from .config import Settings
+from .ledger import Ledger
+
+DEFAULT_FOCUS = "freelancers, small online businesses and remote workers"
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(prog="office")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    run = sub.add_parser("run")
+    run.add_argument("--focus", default=DEFAULT_FOCUS)
+    run.add_argument("--shifts", type=int, default=1)
+    sub.add_parser("list")
+    for name in ("approve", "reject"):
+        sub.add_parser(name).add_argument("id", type=int)
+    sub.add_parser("payments")
+    sub.add_parser("delivered").add_argument("tx_id")
+    sub.add_parser("report")
+    args = p.parse_args(argv)
+
+    s = Settings.load()
+    ledger = Ledger(s.data_dir / "office.db")
+
+    if args.cmd == "run":
+        from .llm import BudgetExceeded, ClaudeLLM
+        from .pipeline import run_shift
+
+        llm = ClaudeLLM(ledger, s.max_usd_per_run)
+        for i in range(args.shifts):
+            print(f"=== shift {i + 1}/{args.shifts} ===")
+            try:
+                run_shift(llm, ledger, s.output_dir, s.owner_address, args.focus)
+            except BudgetExceeded as e:
+                print(f"Stopped: {e}")
+                break
+        print(f"API spend this run: ${llm.spent:.4f}")
+
+    elif args.cmd == "list":
+        for r in ledger.products():
+            print(f"#{r['id']:<3} [{r['status']:<16}] score {r['qa_score']:<3} {r['pay_amount']:>8} USDT  {r['title']}")
+            print(f"      {r['path']}")
+
+    elif args.cmd in ("approve", "reject"):
+        ledger.set_status(args.id, "approved" if args.cmd == "approve" else "rejected")
+        print(f"product #{args.id} {args.cmd}d")
+
+    elif args.cmd == "payments":
+        from .tron import fetch_incoming_usdt
+
+        found = fetch_incoming_usdt(s.owner_address, s.trongrid_api_key, ledger.last_payment_ms())
+        new = 0
+        for pay in found:
+            is_new, prod = ledger.record_payment(pay.tx_id, pay.sender, pay.amount, pay.timestamp_ms)
+            if is_new:
+                new += 1
+                what = f"-> product #{prod['id']} {prod['title']} (deliver {prod['path']}/product.md)" if prod else "-> no matching product"
+                print(f"NEW {pay.amount} USDT from {pay.sender} tx {pay.tx_id} {what}")
+        print(f"{new} new payment(s).")
+        pending = [r for r in ledger.payments() if r["product_id"] and not r["delivered"]]
+        for r in pending:
+            print(f"TO DELIVER: {r['title']}  tx {r['tx_id']}")
+
+    elif args.cmd == "delivered":
+        ledger.mark_delivered(args.tx_id)
+        print("marked delivered")
+
+    elif args.cmd == "report":
+        cost, rev = ledger.total_cost(), ledger.total_revenue()
+        print(f"Claude API cost : ${cost:.2f}")
+        print(f"Revenue (USDT)  : {rev:.3f}")
+        print(f"Net             : {rev - cost:.2f}")
+        print(f"Wallet          : {s.owner_address}")
