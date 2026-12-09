@@ -13,7 +13,7 @@ Donation website (fully automatic via GitHub Actions):
   python -m office build-site                         build the static site into ./site
   python -m office indexnow                           notify search engines about all pages
 
-The writer uses Claude when ANTHROPIC_API_KEY is set, otherwise the free GitHub Models tier.
+Writer backend: Claude if ANTHROPIC_API_KEY is set, else Gemini if GEMINI_API_KEY is set (free), else GitHub Models.
 """
 from __future__ import annotations
 
@@ -109,6 +109,11 @@ def main(argv: list[str] | None = None) -> None:
 
             llm = ClaudeLLM(ledger, s.max_usd_per_run)
             print("Writer backend: Claude")
+        elif os.environ.get("GEMINI_API_KEY"):
+            from .gemini import GeminiLLM
+
+            llm = GeminiLLM()
+            print(f"Writer backend: Google Gemini (free tier) {llm.model}")
         else:
             from .ghmodels import GitHubModelsLLM
 

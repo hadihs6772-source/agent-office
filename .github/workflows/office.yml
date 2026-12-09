@@ -38,12 +38,13 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
 
-      - name: Agents write today's article (free GitHub Models, or Claude if a key is set)
+      - name: Agents write today's article (free Gemini, or Claude if a key is set)
         id: publish
         if: (github.event_name == 'schedule' && github.event.schedule == '17 9 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)
         continue-on-error: true   # a bad day for the writer must not stop donations/site updates
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m office publish
 

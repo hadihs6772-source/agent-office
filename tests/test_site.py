@@ -96,3 +96,29 @@ def test_github_models_backend_and_indexnow():
     assert sent[0].headers["authorization"] == "Bearer t"
     assert indexnow.submit([site.SITE_URL], client=c) == 202
     assert json.loads(sent[-1].content)["host"] == "hadihs6772-source.github.io"
+
+
+def test_gemini_backend_picks_model_and_parses():
+    from office.gemini import GeminiLLM, pick_model
+
+    assert pick_model(["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.0-flash-preview",
+                       "gemini-2.5-pro"]) == "gemini-2.5-flash"
+    calls = []
+
+    def handler(req):
+        calls.append(req)
+        assert req.headers["x-goog-api-key"] == "k"
+        if req.method == "GET":
+            return httpx.Response(200, json={"models": [
+                {"name": "models/gemini-2.5-flash", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/text-embedding-004", "supportedGenerationMethods": ["embedContent"]}]})
+        assert req.url.path == "/v1beta/models/gemini-2.5-flash:generateContent"
+        body = json.loads(req.content)
+        text = '{"score": 91, "feedback": "good"}' if "responseMimeType" in body["generationConfig"] else "Article"
+        return httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": {"parts": [
+            {"text": "thinking...", "thought": True}, {"text": text}]}}]})
+
+    llm = GeminiLLM(api_key="k", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert llm.model == "gemini-2.5-flash"
+    assert llm.text("writer", "s", "p") == "Article"
+    assert llm.json("reviewer", "s", "p", {"type": "object"}) == {"score": 91, "feedback": "good"}
