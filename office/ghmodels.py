@@ -12,7 +12,13 @@ import time
 
 import httpx
 
-ENDPOINT = "https://models.github.ai/inference/chat/completions"
+# Known GitHub Models inference addresses, tried in order; the first that answers is kept.
+# (url, strip_publisher): the older Azure-hosted address takes model names without the "openai/" prefix.
+ENDPOINTS = [
+    ("https://models.github.ai/inference/chat/completions", False),
+    ("https://models.github.ai/inference/v1/chat/completions", False),
+    ("https://models.inference.ai.azure.com/chat/completions", True),
+]
 DEFAULT_MODEL = "openai/gpt-4.1"
 FALLBACK_MODEL = "openai/gpt-4.1-mini"
 
@@ -39,10 +45,24 @@ class GitHubModelsLLM:
         self.spent = 0.0  # free tier
 
     def _chat(self, role: str, system: str, prompt: str, max_tokens: int) -> str:
-        last_err: Exception | None = None
-        for model in dict.fromkeys(self.models):  # primary, then fallback
-            url = ENDPOINT
-            for attempt in range(4):
+        errors: list[str] = []
+        endpoints = [self._endpoint] if getattr(self, "_endpoint", None) else ENDPOINTS
+        for endpoint, strip in endpoints:
+            for model in dict.fromkeys(self.models):  # primary, then fallback
+                text, err = self._try(endpoint, model.split("/")[-1] if strip else model, system, prompt, max_tokens)
+                if text is not None:
+                    if getattr(self, "_endpoint", None) is None:
+                        print(f"  using {endpoint} with model {model}")
+                    self._endpoint = (endpoint, strip)
+                    return text
+                errors.append(err)
+                print(f"  {err}")
+        raise RuntimeError(f"{role}: GitHub Models request failed: " + " | ".join(errors))
+
+    def _try(self, url: str, model: str, system: str, prompt: str, max_tokens: int) -> tuple[str | None, str]:
+        err = ""
+        for attempt in range(4):
+            try:
                 resp = self.client.post(
                     url,
                     headers={
@@ -57,36 +77,28 @@ class GitHubModelsLLM:
                         "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
                     },
                 )
-                self.calls += 1
-                if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
-                    # Re-POST to the new location (a plain redirect follow would turn the POST into a GET).
-                    url = str(resp.url.join(resp.headers["location"]))
-                    print(f"  GitHub Models endpoint redirected to {url}")
-                    continue
-                if resp.status_code == 429:
-                    wait = int(resp.headers.get("retry-after", "30"))
-                    if wait > 120:  # daily quota used up on this model: try the fallback model
-                        last_err = RuntimeError(f"{model}: rate limit (retry after {wait}s)")
-                        break
-                    time.sleep(wait)
-                    continue
-                if resp.status_code >= 500:
-                    time.sleep(5 * (attempt + 1))
-                    last_err = RuntimeError(f"{model}: HTTP {resp.status_code}")
-                    continue
-                if resp.status_code >= 400:
-                    last_err = RuntimeError(f"{model}: HTTP {resp.status_code}: {resp.text[:300]}")
-                    break
-                try:
-                    choice = resp.json()["choices"][0]
-                except (ValueError, KeyError, IndexError):
-                    last_err = RuntimeError(
-                        f"{model}: unexpected HTTP {resp.status_code} "
-                        f"({resp.headers.get('content-type')}): {resp.text[:300]!r}"
-                    )
-                    break
-                return choice["message"]["content"] or ""
-        raise RuntimeError(f"{role}: GitHub Models request failed: {last_err}")
+            except httpx.HTTPError as e:
+                return None, f"{url} {model}: {type(e).__name__}: {e}"
+            self.calls += 1
+            if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
+                url = str(resp.url.join(resp.headers["location"]))  # re-POST, don't degrade to GET
+                continue
+            if resp.status_code == 429:
+                wait = int(resp.headers.get("retry-after", "30"))
+                if wait > 120:
+                    return None, f"{url} {model}: rate limit (retry after {wait}s)"
+                time.sleep(wait)
+                continue
+            if resp.status_code >= 500:
+                err = f"{url} {model}: HTTP {resp.status_code}"
+                time.sleep(5 * (attempt + 1))
+                continue
+            try:
+                return resp.json()["choices"][0]["message"]["content"] or "", ""
+            except (ValueError, KeyError, IndexError, TypeError):
+                return None, (f"{url} {model}: HTTP {resp.status_code} "
+                              f"({resp.headers.get('content-type')}): {resp.text[:200]!r}")
+        return None, err or f"{url} {model}: too many redirects/retries"
 
     def json(self, role: str, system: str, prompt: str, schema: dict, effort: str = "medium") -> dict:
         instruction = (
