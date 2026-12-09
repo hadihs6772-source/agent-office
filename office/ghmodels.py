@@ -34,16 +34,17 @@ class GitHubModelsLLM:
         if not self.token:
             raise SystemExit("GITHUB_TOKEN is not set (it is provided automatically inside GitHub Actions).")
         self.models = [model or os.environ.get("GH_MODEL") or DEFAULT_MODEL, FALLBACK_MODEL]
-        self.client = client or httpx.Client(timeout=180, follow_redirects=True)
+        self.client = client or httpx.Client(timeout=180)
         self.calls = 0
         self.spent = 0.0  # free tier
 
     def _chat(self, role: str, system: str, prompt: str, max_tokens: int) -> str:
         last_err: Exception | None = None
         for model in dict.fromkeys(self.models):  # primary, then fallback
-            for attempt in range(3):
+            url = ENDPOINT
+            for attempt in range(4):
                 resp = self.client.post(
-                    ENDPOINT,
+                    url,
                     headers={
                         "Authorization": f"Bearer {self.token}",
                         "Accept": "application/vnd.github+json",
@@ -57,6 +58,11 @@ class GitHubModelsLLM:
                     },
                 )
                 self.calls += 1
+                if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("location"):
+                    # Re-POST to the new location (a plain redirect follow would turn the POST into a GET).
+                    url = str(resp.url.join(resp.headers["location"]))
+                    print(f"  GitHub Models endpoint redirected to {url}")
+                    continue
                 if resp.status_code == 429:
                     wait = int(resp.headers.get("retry-after", "30"))
                     if wait > 120:  # daily quota used up on this model: try the fallback model

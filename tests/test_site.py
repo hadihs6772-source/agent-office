@@ -78,7 +78,10 @@ def test_github_models_backend_and_indexnow():
 
     def handler(req):
         sent.append(req)
+        if req.url.host == "models.github.ai" and req.url.path == "/inference/chat/completions":
+            return httpx.Response(307, headers={"location": "/v2/chat"})
         if req.url.host == "models.github.ai":
+            assert req.method == "POST" and req.url.path == "/v2/chat"
             body = json.loads(req.content)
             content = '```json\n{"score": 88, "feedback": "ok"}\n```' if "JSON" in body["messages"][1]["content"] else "Hello"
             return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
