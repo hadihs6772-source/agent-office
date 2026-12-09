@@ -34,7 +34,7 @@ class GitHubModelsLLM:
         if not self.token:
             raise SystemExit("GITHUB_TOKEN is not set (it is provided automatically inside GitHub Actions).")
         self.models = [model or os.environ.get("GH_MODEL") or DEFAULT_MODEL, FALLBACK_MODEL]
-        self.client = client or httpx.Client(timeout=180)
+        self.client = client or httpx.Client(timeout=180, follow_redirects=True)
         self.calls = 0
         self.spent = 0.0  # free tier
 
@@ -47,6 +47,7 @@ class GitHubModelsLLM:
                     headers={
                         "Authorization": f"Bearer {self.token}",
                         "Accept": "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28",
                         "Content-Type": "application/json",
                     },
                     json={
@@ -70,7 +71,14 @@ class GitHubModelsLLM:
                 if resp.status_code >= 400:
                     last_err = RuntimeError(f"{model}: HTTP {resp.status_code}: {resp.text[:300]}")
                     break
-                choice = resp.json()["choices"][0]
+                try:
+                    choice = resp.json()["choices"][0]
+                except (ValueError, KeyError, IndexError):
+                    last_err = RuntimeError(
+                        f"{model}: unexpected HTTP {resp.status_code} "
+                        f"({resp.headers.get('content-type')}): {resp.text[:300]!r}"
+                    )
+                    break
                 return choice["message"]["content"] or ""
         raise RuntimeError(f"{role}: GitHub Models request failed: {last_err}")
 
