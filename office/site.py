@@ -18,6 +18,7 @@ from .tron import fetch_incoming_trx, fetch_incoming_usdt
 SITE_URL = "https://hadihs6772-source.github.io/agent-office/"
 INDEXNOW_KEY = "5c66a62e0fa801753f64d45b608636a1"  # public by design: proves to search engines we own the site
 SITE_NAME = "Plain Guides"
+GOOGLE_SITE_VERIFICATION = "sojdq1iG_Mwr5VwWrfPhL2Zl-FCyreY7nj2oSB046cM"  # Google Search Console ownership (public by design)
 # Only transfers after the site went live count as donations (older wallet history is not shown).
 LAUNCH_MS = 1796774400000  # 2026-12-09 00:00 UTC
 # Ignore dust: tiny transfers are usually "address poisoning" scams, not donations.
@@ -67,6 +68,7 @@ def _page(title: str, body: str, root: str = "", path: str = "", description: st
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(description)}">
+<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}">
 <link rel="canonical" href="{e(url)}"><link rel="alternate" type="application/rss+xml" title="{SITE_NAME}" href="{SITE_URL}feed.xml">
 <meta property="og:type" content="{'article' if jsonld else 'website'}"><meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}">
