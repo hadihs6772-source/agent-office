@@ -1,4 +1,4 @@
-// سامانه‌ی ثبت قطعات مصرفی — سرور داخلی (بدون وابستگی؛ فقط Node.js و Git)
+// Parça sipariş sistemi — yerel sunucu (bağımlılık yok; sadece Node.js ve Git)
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -19,7 +19,7 @@ const STATUSES = ['needed', 'ordered', 'received'];
 
 fs.mkdirSync(PHOTO_DIR, { recursive: true });
 
-// ---------- داده ----------
+// ---------- veri ----------
 function load() {
   try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
   catch (e) { if (e.code === 'ENOENT') return []; throw e; }
@@ -34,7 +34,7 @@ function save() {
 const str = (v, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const now = () => new Date().toISOString();
 
-// ---------- همگام‌سازی با GitHub ----------
+// ---------- GitHub eşitleme ----------
 const sync = { state: GIT_SYNC ? 'idle' : 'disabled', lastOk: null, lastError: null, pending: false };
 let syncTimer = null, syncing = false;
 
@@ -61,10 +61,10 @@ async function runSync() {
   try {
     await git(['add', '-A', '--', '.']);
     const changed = (await git(['status', '--porcelain', '--', '.'])).trim();
-    if (changed) await git(['commit', '-m', 'قطعات: ' + (sync.message || 'به‌روزرسانی'), '--', '.']);
+    if (changed) await git(['commit', '-m', 'Parçalar: ' + (sync.message || 'güncelleme'), '--', '.']);
     try { await git(['push']); }
     catch (e) {
-      // شاید کس دیگری زودتر push کرده: اول بگیر، بعد دوباره بفرست
+      // başka biri önce push etmiş olabilir: önce çek, sonra tekrar gönder
       await git(['pull', '--rebase', '--autostash']);
       await git(['push']);
     }
@@ -72,11 +72,11 @@ async function runSync() {
   } catch (e) {
     sync.state = 'error'; sync.lastError = e.message.slice(0, 500);
     console.error('[git]', e.message);
-    syncTimer = setTimeout(runSync, 5 * 60 * 1000); // پنج دقیقه بعد دوباره تلاش کن
+    syncTimer = setTimeout(runSync, 5 * 60 * 1000); // 5 dakika sonra tekrar dene
   } finally { syncing = false; }
 }
 
-// ---------- عکس ----------
+// ---------- fotoğraf ----------
 function savePhoto(dataUrl, id, n) {
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || '');
   if (!m) return null;
@@ -98,12 +98,12 @@ function readJson(req) {
     let size = 0; const chunks = [];
     req.on('data', c => {
       size += c.length;
-      if (size > MAX_BODY) { reject(Object.assign(new Error('حجم عکس‌ها خیلی زیاد است'), { code: 413 })); req.destroy(); }
+      if (size > MAX_BODY) { reject(Object.assign(new Error('Fotoğraflar çok büyük'), { code: 413 })); req.destroy(); }
       else chunks.push(c);
     });
     req.on('end', () => {
       try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); }
-      catch { reject(Object.assign(new Error('درخواست نامعتبر'), { code: 400 })); }
+      catch { reject(Object.assign(new Error('Geçersiz istek'), { code: 400 })); }
     });
     req.on('error', reject);
   });
@@ -134,7 +134,7 @@ async function handle(req, res) {
     const b = await readJson(req);
     const part = str(b.part, 200);
     const photos = Array.isArray(b.photos) ? b.photos.slice(0, 6) : [];
-    if (!part && !photos.length) return send(res, 400, { error: 'نام قطعه یا عکس لازم است' });
+    if (!part && !photos.length) return send(res, 400, { error: 'Parça adı veya fotoğraf gerekli' });
     const id = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
     const item = {
       id, part, car: str(b.car, 120), plate: str(b.plate, 40), qty: Math.max(1, Math.min(999, parseInt(b.qty, 10) || 1)),
@@ -142,14 +142,14 @@ async function handle(req, res) {
       status: 'needed', createdAt: now(), updatedAt: now(), orderedAt: null, receivedAt: null,
     };
     items.unshift(item); save();
-    scheduleSync(`ثبت «${item.part || 'قطعه'}»${item.by ? ' توسط ' + item.by : ''}`);
+    scheduleSync(`Kayıt "${item.part || 'parça'}"${item.by ? ' (' + item.by + ')' : ''}`);
     return send(res, 201, item);
   }
 
   const m = /^\/api\/items\/([a-z0-9]+)$/.exec(p);
   if (m) {
     const item = items.find(i => i.id === m[1]);
-    if (!item) return send(res, 404, { error: 'پیدا نشد' });
+    if (!item) return send(res, 404, { error: 'Bulunamadı' });
     if (req.method === 'PATCH') {
       const b = await readJson(req);
       for (const k of ['part', 'car', 'plate', 'note', 'supplier']) if (k in b) item[k] = str(b[k], k === 'note' ? 1000 : 200);
@@ -161,13 +161,13 @@ async function handle(req, res) {
         if (b.status === 'needed') { item.orderedAt = null; item.receivedAt = null; }
       }
       item.updatedAt = now(); save();
-      scheduleSync(`«${item.part || 'قطعه'}» → ${item.status}`);
+      scheduleSync(`"${item.part || 'parça'}" → ${item.status}`);
       return send(res, 200, item);
     }
     if (req.method === 'DELETE') {
       items = items.filter(i => i !== item); save();
       for (const f of item.photos) fs.rm(path.join(PHOTO_DIR, f), { force: true }, () => {});
-      scheduleSync(`حذف «${item.part || 'قطعه'}»`);
+      scheduleSync(`Silindi "${item.part || 'parça'}"`);
       return send(res, 200, { ok: true });
     }
   }
@@ -184,14 +184,14 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('\n  سامانه‌ی سفارش قطعات روشن شد.\n  روی همین کامپیوتر:  http://localhost:' + PORT);
+  console.log('\n  Parça sipariş sistemi çalışıyor.\n  Bu bilgisayarda:  http://localhost:' + PORT);
   for (const list of Object.values(os.networkInterfaces()))
-    for (const a of list || []) if (a.family === 'IPv4' && !a.internal) console.log('  روی گوشی‌ها (وای‌فای): http://' + a.address + ':' + PORT);
-  console.log('\n  پوشه‌ی داده: ' + DATA_DIR + (GIT_SYNC ? '  (ارسال خودکار به GitHub روشن است)' : '  (ارسال به GitHub خاموش است)') + '\n');
+    for (const a of list || []) if (a.family === 'IPv4' && !a.internal) console.log('  Telefonlarda (Wi-Fi): http://' + a.address + ':' + PORT);
+  console.log('\n  Veri klasörü: ' + DATA_DIR + (GIT_SYNC ? '  (GitHub\'a otomatik gönderim açık)' : '  (GitHub\'a gönderim kapalı)') + '\n');
 });
 
-// پیش از بسته شدن، تغییرات باقی‌مانده را بفرست
+// kapanmadan önce kalan değişiklikleri gönder
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => {
-  if (sync.pending && !syncing) { clearTimeout(syncTimer); console.log('در حال ارسال آخرین تغییرات…'); await runSync(); }
+  if (sync.pending && !syncing) { clearTimeout(syncTimer); console.log('Son değişiklikler gönderiliyor…'); await runSync(); }
   process.exit(0);
 });

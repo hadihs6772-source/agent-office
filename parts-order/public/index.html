@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="tr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f3a5f">
-<title>سفارش قطعات</title>
+<title>Parça Siparişi</title>
 <style>
   :root { --bg:#f3f5f8; --card:#fff; --ink:#1b2430; --muted:#6b7685; --line:#dde3ea; --pri:#1f6feb;
           --needed:#d9480f; --ordered:#1f6feb; --received:#2b8a3e; --r:14px; }
@@ -33,7 +33,7 @@
   .shoot input { display:none; }
   .thumbs { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .thumbs div { position:relative; } .thumbs img { width:84px; height:84px; object-fit:cover; border-radius:10px; display:block; }
-  .thumbs button { position:absolute; top:-6px; left:-6px; width:26px; height:26px; border-radius:50%; border:0; background:#c92a2a; color:#fff; font-size:15px; line-height:1; }
+  .thumbs button { position:absolute; top:-6px; right:-6px; width:26px; height:26px; border-radius:50%; border:0; background:#c92a2a; color:#fff; font-size:15px; line-height:1; }
   .qty { display:flex; align-items:center; gap:6px; } .qty input { text-align:center; } .qty .btn { width:46px; padding:11px 0; font-size:18px; }
   .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px; }
   .chip { white-space:nowrap; border:1px solid var(--line); background:#fff; border-radius:20px; padding:6px 14px; font:inherit; font-size:14px; }
@@ -50,7 +50,7 @@
   #toast.on { opacity:1; }
   #viewer { position:fixed; inset:0; background:rgba(0,0,0,.9); display:none; align-items:center; justify-content:center; z-index:30; }
   #viewer img { max-width:100%; max-height:100%; } #viewer.on { display:flex; }
-  table { width:100%; border-collapse:collapse; } td, th { padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; vertical-align:middle; }
+  table { width:100%; border-collapse:collapse; } td, th { padding:8px 6px; border-bottom:1px solid var(--line); text-align:start; vertical-align:middle; }
   th { font-size:13px; color:var(--muted); font-weight:400; } td img { width:48px; height:48px; object-fit:cover; border-radius:8px; }
   input[type=checkbox] { width:20px; height:20px; }
   @media print {
@@ -61,52 +61,52 @@
 </style>
 </head>
 <body>
-<header><h1>🔧 سفارش قطعات</h1><button id="sync" title="ارسال به GitHub">…</button></header>
+<header><h1>🔧 Parça Siparişi</h1><button id="sync" title="GitHub'a gönder">…</button></header>
 
 <main>
-  <!-- ثبت -->
+  <!-- kayıt -->
   <section id="v-add" class="view on">
     <form id="form" class="card" autocomplete="off">
-      <label class="shoot">📷 گرفتن عکس قطعه
+      <label class="shoot">📷 Parçanın fotoğrafını çek
         <input id="cam" type="file" accept="image/*" capture="environment" multiple>
       </label>
-      <div class="row" style="margin-top:8px"><label class="btn" style="margin:0;text-align:center;color:var(--ink)">🖼️ انتخاب از گالری<input id="gal" type="file" accept="image/*" multiple hidden></label></div>
+      <div class="row" style="margin-top:8px"><label class="btn" style="margin:0;text-align:center;color:var(--ink)">🖼️ Galeriden seç<input id="gal" type="file" accept="image/*" multiple hidden></label></div>
       <div id="thumbs" class="thumbs"></div>
 
-      <label for="part">نام قطعه</label>
-      <input id="part" list="dl-part" placeholder="مثلاً لنت ترمز جلو">
+      <label for="part">Parça adı</label>
+      <input id="part" list="dl-part" placeholder="örn. ön fren balatası">
       <div class="row">
-        <div><label for="car">خودرو</label><input id="car" list="dl-car" placeholder="مثلاً پژو ۲۰۶"></div>
-        <div><label>تعداد</label>
-          <div class="qty"><button type="button" class="btn" data-q="1">+</button><input id="qty" type="number" inputmode="numeric" min="1" value="1"><button type="button" class="btn" data-q="-1">−</button></div>
+        <div><label for="car">Araç</label><input id="car" list="dl-car" placeholder="örn. Renault Clio"></div>
+        <div><label>Adet</label>
+          <div class="qty"><button type="button" class="btn" data-q="-1">−</button><input id="qty" type="number" inputmode="numeric" min="1" value="1"><button type="button" class="btn" data-q="1">+</button></div>
         </div>
       </div>
-      <label for="plate">پلاک یا شماره‌ی کار (اختیاری)</label>
+      <label for="plate">Plaka veya iş emri no (isteğe bağlı)</label>
       <input id="plate">
-      <label for="note">توضیحات (اختیاری)</label>
-      <textarea id="note" placeholder="کد فنی، برند، سمت چپ/راست…"></textarea>
-      <label for="by">ثبت‌کننده</label>
-      <input id="by" placeholder="نام شما">
-      <div style="margin-top:16px"><button class="btn pri big" id="submit">ثبت قطعه</button></div>
+      <label for="note">Açıklama (isteğe bağlı)</label>
+      <textarea id="note" placeholder="Parça kodu, marka, sağ/sol…"></textarea>
+      <label for="by">Kaydeden</label>
+      <input id="by" placeholder="Adınız">
+      <div style="margin-top:16px"><button class="btn pri big" id="submit">Parçayı kaydet</button></div>
     </form>
   </section>
 
-  <!-- لیست -->
+  <!-- liste -->
   <section id="v-list" class="view">
-    <input id="q" type="search" placeholder="🔍 جستجو: قطعه، خودرو، پلاک، نام…" style="margin-bottom:10px">
+    <input id="q" type="search" placeholder="🔍 Ara: parça, araç, plaka, isim…" style="margin-bottom:10px">
     <div class="chips" id="chips"></div>
     <div id="list"></div>
   </section>
 
-  <!-- سفارش -->
+  <!-- sipariş -->
   <section id="v-order" class="view">
     <div class="card">
-      <h2 style="margin:0 0 4px;font-size:18px">لیست سفارش</h2>
+      <h2 style="margin:0 0 4px;font-size:18px">Sipariş listesi</h2>
       <div class="meta" id="order-date"></div>
       <div class="noprint acts" style="margin:10px 0">
-        <button class="btn" id="copy">📋 کپی متن برای فروشنده</button>
-        <button class="btn" onclick="print()">🖨️ چاپ</button>
-        <button class="btn pri" id="mark">✔ علامت «سفارش داده شد»</button>
+        <button class="btn" id="copy">📋 Satıcı için metni kopyala</button>
+        <button class="btn" onclick="print()">🖨️ Yazdır</button>
+        <button class="btn pri" id="mark">✔ "Sipariş verildi" olarak işaretle</button>
       </div>
       <div id="order"></div>
     </div>
@@ -114,9 +114,9 @@
 </main>
 
 <nav>
-  <button data-v="add" class="on"><b>📷</b>ثبت</button>
-  <button data-v="list"><b>📋</b><span>لیست</span></button>
-  <button data-v="order"><b>🛒</b><span>سفارش <span id="nbadge" class="badge" hidden></span></span></button>
+  <button data-v="add" class="on"><b>📷</b>Kayıt</button>
+  <button data-v="list"><b>📋</b><span>Liste</span></button>
+  <button data-v="order"><b>🛒</b><span>Sipariş <span id="nbadge" class="badge" hidden></span></span></button>
 </nav>
 <div id="toast"></div>
 <div id="viewer"><img alt=""></div>
@@ -124,23 +124,23 @@
 
 <script>
 const $ = s => document.querySelector(s);
-const ST = { needed:'باید سفارش داد', ordered:'سفارش داده شد', received:'رسید' };
-const NEXT = { needed:['ordered','✔ سفارش دادم'], ordered:['received','📦 رسید'] };
+const ST = { needed:'Sipariş edilecek', ordered:'Sipariş verildi', received:'Teslim alındı' };
+const NEXT = { needed:['ordered','✔ Sipariş verdim'], ordered:['received','📦 Geldi'] };
 let items = [], filter = 'needed', photos = [];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fa = n => Number(n).toLocaleString('fa-IR');
-const when = d => d ? new Date(d).toLocaleString('fa-IR', { dateStyle:'medium', timeStyle:'short' }) : '';
+const fa = n => Number(n).toLocaleString('tr-TR');
+const when = d => d ? new Date(d).toLocaleString('tr-TR', { dateStyle:'medium', timeStyle:'short' }) : '';
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 
 async function api(method, url, body) {
   const r = await fetch(url, { method, headers: body ? { 'Content-Type':'application/json' } : {}, body: body && JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'خطا در ارتباط با سرور');
+  if (!r.ok) throw new Error(j.error || 'Sunucuyla bağlantı hatası');
   return j;
 }
 
-// --- ناوبری ---
+// --- navigation ---
 function show(v) {
   document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -148,7 +148,7 @@ function show(v) {
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
 
-// --- عکس: کوچک‌کردن روی خود گوشی تا ارسال و GitHub سبک بماند ---
+// --- photo: shrink on the phone so upload and GitHub stay light ---
 function shrink(file, max = 1400, q = 0.78) {
   return new Promise((ok, bad) => {
     const img = new Image(), url = URL.createObjectURL(file);
@@ -158,13 +158,13 @@ function shrink(file, max = 1400, q = 0.78) {
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
       ok(c.toDataURL('image/jpeg', q));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('این عکس خوانده نشد')); };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('Bu fotoğraf okunamadı')); };
     img.src = url;
   });
 }
 async function addFiles(e) {
   for (const f of e.target.files) {
-    if (photos.length >= 6) { toast('حداکثر ۶ عکس'); break; }
+    if (photos.length >= 6) { toast('En fazla 6 fotoğraf'); break; }
     try { photos.push(await shrink(f)); } catch (err) { toast(err.message); }
   }
   e.target.value = ''; drawThumbs();
@@ -180,23 +180,23 @@ $('#by').value = localStorage.by || '';
 $('#form').onsubmit = async e => {
   e.preventDefault();
   const body = { part: $('#part').value, car: $('#car').value, plate: $('#plate').value, qty: $('#qty').value, note: $('#note').value, by: $('#by').value, photos };
-  if (!body.part.trim() && !photos.length) return toast('عکس بگیرید یا نام قطعه را بنویسید');
+  if (!body.part.trim() && !photos.length) return toast('Fotoğraf çekin veya parça adını yazın');
   localStorage.by = body.by;
-  $('#submit').disabled = true; $('#submit').textContent = 'در حال ارسال…';
+  $('#submit').disabled = true; $('#submit').textContent = 'Gönderiliyor…';
   try {
     items.unshift(await api('POST', '/api/items', body));
     photos = []; drawThumbs(); ['part','car','plate','note'].forEach(k => $('#' + k).value = ''); $('#qty').value = 1;
-    toast('✅ ثبت شد'); render(); syncStatus();
+    toast('✅ Kaydedildi'); render(); syncStatus();
   } catch (err) { toast('❌ ' + err.message); }
-  $('#submit').disabled = false; $('#submit').textContent = 'ثبت قطعه';
+  $('#submit').disabled = false; $('#submit').textContent = 'Parçayı kaydet';
 };
 
-// --- لیست ---
+// --- list ---
 $('#q').oninput = () => render();
 function render() {
   const counts = { all: items.length }; items.forEach(i => counts[i.status] = (counts[i.status] || 0) + 1);
   $('#nbadge').hidden = !counts.needed; $('#nbadge').textContent = fa(counts.needed || 0);
-  $('#chips').innerHTML = [['needed', ST.needed], ['ordered', ST.ordered], ['received', ST.received], ['all', 'همه']]
+  $('#chips').innerHTML = [['needed', ST.needed], ['ordered', ST.ordered], ['received', ST.received], ['all', 'Tümü']]
     .map(([k, t]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${t} (${fa(counts[k] || 0)})</button>`).join('');
   const parts = new Set(), cars = new Set(); items.forEach(i => { i.part && parts.add(i.part); i.car && cars.add(i.car); });
   $('#dl-part').innerHTML = [...parts].map(v => `<option value="${esc(v)}">`).join('');
@@ -209,28 +209,28 @@ function render() {
     <div class="card item">
       ${i.photos[0] ? `<img class="ph" src="/photos/${i.photos[0]}" data-big="${esc(i.photos.join(','))}" loading="lazy" alt="">` : '<div class="ph">🔩</div>'}
       <div class="body">
-        <h3>${esc(i.part || 'بدون نام')} <span class="meta">× ${fa(i.qty)}</span></h3>
+        <h3>${esc(i.part || 'İsimsiz')} <span class="meta">× ${fa(i.qty)}</span></h3>
         <div class="meta">${[i.car, i.plate].filter(Boolean).map(esc).join(' · ')}</div>
         ${i.note ? `<div class="meta" style="color:var(--ink)">${esc(i.note)}</div>` : ''}
-        <div class="meta"><span class="st ${i.status}">${ST[i.status]}</span> ${esc(i.by)} · ${when(i.createdAt)}${i.photos.length > 1 ? ' · ' + fa(i.photos.length) + ' عکس' : ''}</div>
+        <div class="meta"><span class="st ${i.status}">${ST[i.status]}</span> ${esc(i.by)} · ${when(i.createdAt)}${i.photos.length > 1 ? ' · ' + fa(i.photos.length) + ' fotoğraf' : ''}</div>
         <div class="acts">
           ${NEXT[i.status] ? `<button class="btn pri" data-id="${i.id}" data-st="${NEXT[i.status][0]}">${NEXT[i.status][1]}</button>` : ''}
-          ${i.status !== 'needed' ? `<button class="btn" data-id="${i.id}" data-st="needed">↩ برگشت</button>` : ''}
+          ${i.status !== 'needed' ? `<button class="btn" data-id="${i.id}" data-st="needed">↩ Geri al</button>` : ''}
           <button class="btn" data-id="${i.id}" data-edit>✏️</button>
           <button class="btn" data-id="${i.id}" data-del>🗑️</button>
         </div>
       </div>
-    </div>`).join('') : '<div class="empty">موردی نیست</div>';
+    </div>`).join('') : '<div class="empty">Kayıt yok</div>';
 
-  // لیست سفارش
+  // order list
   const need = items.filter(i => i.status === 'needed');
-  $('#order-date').textContent = 'تاریخ: ' + new Date().toLocaleDateString('fa-IR', { dateStyle:'full' }) + ' — ' + fa(need.length) + ' قلم';
-  $('#order').innerHTML = need.length ? `<table><tr><th class="noprint"><input type="checkbox" id="all" checked></th><th></th><th>قطعه</th><th>خودرو</th><th>تعداد</th></tr>` +
+  $('#order-date').textContent = 'Tarih: ' + new Date().toLocaleDateString('tr-TR', { dateStyle:'full' }) + ' — ' + fa(need.length) + ' kalem';
+  $('#order').innerHTML = need.length ? `<table><tr><th class="noprint"><input type="checkbox" id="all" checked></th><th></th><th>Parça</th><th>Araç</th><th>Adet</th></tr>` +
     need.map(i => `<tr><td class="noprint"><input type="checkbox" class="pick" value="${i.id}" checked></td>
       <td>${i.photos[0] ? `<img src="/photos/${i.photos[0]}" data-big="${esc(i.photos.join(','))}" loading="lazy" alt="">` : ''}</td>
       <td><b>${esc(i.part || '—')}</b>${i.note ? `<div class="meta">${esc(i.note)}</div>` : ''}</td>
       <td>${esc(i.car)}</td><td>${fa(i.qty)}</td></tr>`).join('') + '</table>'
-    : '<div class="empty">فعلاً چیزی برای سفارش نیست 👌</div>';
+    : '<div class="empty">Şu an sipariş edilecek bir şey yok 👌</div>';
 }
 $('#chips').onclick = e => { if (e.target.dataset.f) { filter = e.target.dataset.f; render(); } };
 
@@ -244,13 +244,13 @@ document.addEventListener('click', async e => {
   try {
     if (t.dataset.st) { Object.assign(it, await api('PATCH', '/api/items/' + id, { status: t.dataset.st })); toast(ST[it.status]); }
     else if ('del' in t.dataset) {
-      if (!confirm(`«${it.part || 'این مورد'}» حذف شود؟`)) return;
-      await api('DELETE', '/api/items/' + id); items = items.filter(i => i !== it); toast('حذف شد');
+      if (!confirm(`"${it.part || 'Bu kayıt'}" silinsin mi?`)) return;
+      await api('DELETE', '/api/items/' + id); items = items.filter(i => i !== it); toast('Silindi');
     } else if ('edit' in t.dataset) {
-      const part = prompt('نام قطعه', it.part); if (part === null) return;
-      const qty = prompt('تعداد', it.qty); if (qty === null) return;
-      const note = prompt('توضیحات', it.note); if (note === null) return;
-      Object.assign(it, await api('PATCH', '/api/items/' + id, { part, qty, note })); toast('ذخیره شد');
+      const part = prompt('Parça adı', it.part); if (part === null) return;
+      const qty = prompt('Adet', it.qty); if (qty === null) return;
+      const note = prompt('Açıklama', it.note); if (note === null) return;
+      Object.assign(it, await api('PATCH', '/api/items/' + id, { part, qty, note })); toast('Kaydedildi');
     }
     render(); syncStatus();
   } catch (err) { toast('❌ ' + err.message); }
@@ -260,29 +260,29 @@ document.addEventListener('change', e => { if (e.target.id === 'all') document.q
 const picked = () => [...document.querySelectorAll('.pick:checked')].map(c => items.find(i => i.id === c.value)).filter(Boolean);
 
 $('#copy').onclick = () => {
-  const p = picked(); if (!p.length) return toast('چیزی انتخاب نشده');
-  const text = 'لیست سفارش قطعات — ' + new Date().toLocaleDateString('fa-IR') + '\n\n' +
-    p.map((i, n) => `${fa(n + 1)}. ${i.part || 'قطعه (عکس)'}${i.car ? ' — ' + i.car : ''} — ${fa(i.qty)} عدد${i.note ? ' (' + i.note + ')' : ''}`).join('\n');
+  const p = picked(); if (!p.length) return toast('Hiçbir şey seçilmedi');
+  const text = 'Parça sipariş listesi — ' + new Date().toLocaleDateString('tr-TR') + '\n\n' +
+    p.map((i, n) => `${fa(n + 1)}. ${i.part || 'Parça (fotoğraf)'}${i.car ? ' — ' + i.car : ''} — ${fa(i.qty)} adet${i.note ? ' (' + i.note + ')' : ''}`).join('\n');
   const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select();
   let ok = false; try { ok = document.execCommand('copy'); } catch {}
   ta.remove();
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast('کپی شد'), () => {});
-  else toast(ok ? 'کپی شد — در پیام‌رسان بچسبانید' : 'کپی نشد');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast('Kopyalandı'), () => {});
+  else toast(ok ? 'Kopyalandı — mesajlaşma uygulamasına yapıştırın' : 'Kopyalanamadı');
 };
 $('#mark').onclick = async () => {
-  const p = picked(); if (!p.length) return toast('چیزی انتخاب نشده');
-  if (!confirm(fa(p.length) + ' قلم «سفارش داده شد» علامت بخورد؟')) return;
+  const p = picked(); if (!p.length) return toast('Hiçbir şey seçilmedi');
+  if (!confirm(fa(p.length) + ' kalem "Sipariş verildi" olarak işaretlensin mi?')) return;
   for (const i of p) Object.assign(i, await api('PATCH', '/api/items/' + i.id, { status: 'ordered' }));
-  toast('✔ انجام شد'); render(); syncStatus();
+  toast('✔ Tamam'); render(); syncStatus();
 };
 
-// --- وضعیت GitHub ---
+// --- GitHub status ---
 async function syncStatus() {
   try {
     const s = await api('GET', '/api/status'), b = $('#sync');
-    b.textContent = s.state === 'disabled' ? 'GitHub خاموش' : s.state === 'error' ? '⚠️ GitHub' : (s.pending || s.state === 'syncing') ? '⏳ در صف GitHub' : '☁️ ذخیره شد';
-    b.title = s.lastError || (s.lastOk ? 'آخرین ارسال: ' + when(s.lastOk) : '');
-  } catch { $('#sync').textContent = '⚠️ قطع'; }
+    b.textContent = s.state === 'disabled' ? 'GitHub kapalı' : s.state === 'error' ? '⚠️ GitHub' : (s.pending || s.state === 'syncing') ? '⏳ GitHub sırasında' : '☁️ Kaydedildi';
+    b.title = s.lastError || (s.lastOk ? 'Son gönderim: ' + when(s.lastOk) : '');
+  } catch { $('#sync').textContent = '⚠️ Bağlantı yok'; }
 }
 $('#sync').onclick = async () => { const b = $('#sync'); if (b.title) toast(b.title); await api('POST', '/api/sync').catch(() => {}); setTimeout(syncStatus, 3000); };
 
