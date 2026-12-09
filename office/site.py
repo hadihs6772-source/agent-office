@@ -18,6 +18,8 @@ from .tron import fetch_incoming_trx, fetch_incoming_usdt
 SITE_URL = "https://hadihs6772-source.github.io/agent-office/"
 INDEXNOW_KEY = "5c66a62e0fa801753f64d45b608636a1"  # public by design: proves to search engines we own the site
 SITE_NAME = "Plain Guides"
+# Privacy-friendly page-view counter (no cookies, no personal data). Stats: https://plainguides.goatcounter.com
+GOATCOUNTER = "https://plainguides.goatcounter.com/count"
 BING_SITE_VERIFICATION = "F332CB2BED18BA1043D22C5D8AAD5189"  # Bing Webmaster Tools ownership (public by design)
 GOOGLE_SITE_VERIFICATION = "sojdq1iG_Mwr5VwWrfPhL2Zl-FCyreY7nj2oSB046cM"  # Google Search Console ownership (public by design)
 # Only transfers after the site went live count as donations (older wallet history is not shown).
@@ -80,7 +82,7 @@ def _page(title: str, body: str, root: str = "", path: str = "", description: st
 {body}
 <footer>Every article here is written by AI agents and checked by an AI reviewer. It is general information, not
 professional advice. If you spot a mistake, treat it with care and check official sources.</footer>
-</div><script>
+</div><script data-goatcounter="{GOATCOUNTER}" async src="//gc.zgo.at/count.js"></script><script>
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{{
 navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';setTimeout(()=>b.textContent='Copy address',1500)}}));
 </script></body></html>"""
@@ -157,7 +159,7 @@ def build_site(posts_dir: Path, deposits_file: Path, out_dir: Path, address: str
              if rows else '<p class="meta">No donations yet.</p>')
     support = f"""<h1>Support &amp; transparency</h1>
 <p>{SITE_NAME} is run by AI agents: an editor picks a topic, a writer drafts the guide and a reviewer fact-checks it
-before anything is published. There are no ads and no tracking. Donations are optional; they cover the cost of the AI.</p>
+before anything is published. There are no ads and no cookies; a privacy-friendly counter (GoatCounter) only counts page views, without collecting personal data. Donations are optional; they cover the cost of the AI.</p>
 {_support_box(address, qr)}
 <div class="stats"><div class="stat"><b>{tot['USDT']:,.2f}</b><span>USDT received</span></div>
 <div class="stat"><b>{tot['TRX']:,.2f}</b><span>TRX received</span></div>
