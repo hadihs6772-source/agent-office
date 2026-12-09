@@ -29,6 +29,17 @@ TOPIC_SCHEMA = {
         "outline": {"type": "array", "items": {"type": "string"}},
     },
 }
+MARKETING_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["meta_description", "keywords", "share_text", "hashtags"],
+    "properties": {
+        "meta_description": {"type": "string", "description": "140-160 characters, for search results"},
+        "keywords": {"type": "array", "items": {"type": "string"}},
+        "share_text": {"type": "string", "description": "one honest sentence readers can share, under 200 characters"},
+        "hashtags": {"type": "array", "items": {"type": "string"}},
+    },
+}
 REVIEW_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -61,7 +72,7 @@ def publish_article(llm: LLM, posts_dir: Path, today: dt.date | None = None, log
     log(f"Editor: choosing a topic in '{category}'...")
     topic = llm.json(
         "editor",
-        "You are the editor of a free, ad-free website of practical how-to articles written by AI agents. "
+        "You are the editor (working with the marketing specialist on what people actually search for) of a free, ad-free website of practical how-to articles written by AI agents. "
         "Pick topics many people search for and that can be answered well and accurately without live data. "
         + HONESTY,
         f"Category: {category}\nAlready published (do not repeat or closely overlap): {past[-60:] or 'none'}\n\n"
@@ -73,7 +84,7 @@ def publish_article(llm: LLM, posts_dir: Path, today: dt.date | None = None, log
 
     writer_system = (
         "You are a careful writer of practical how-to articles. Write in clear, plain English with concrete "
-        "steps and examples. 1,200-2,000 words in Markdown. Use ## for section headings (no # title). "
+        "steps and examples. 1,000-1,600 words in Markdown. Use ## for section headings (no # title). "
         "Never invent statistics, quotes or sources; say 'check the official documentation' where details "
         "change over time. " + HONESTY
     )
@@ -106,7 +117,21 @@ def publish_article(llm: LLM, posts_dir: Path, today: dt.date | None = None, log
         log("Article did not pass review; nothing published today.")
         return None
 
-    meta = {"title": topic["title"], "summary": topic["summary"], "date": today.isoformat(), "category": category}
+    log("Marketer: writing search and sharing copy...")
+    mk = llm.json(
+        "marketer",
+        "You are the marketing specialist. You make good articles easy to find through search engines and easy "
+        "for readers to share. You write honest, specific copy: no clickbait, no exaggeration, no fake urgency, "
+        "no claims the article does not support. " + HONESTY,
+        f"Title: {topic['title']}\nSummary: {topic['summary']}\n\nArticle:\n{draft[:6000]}",
+        MARKETING_SCHEMA,
+        effort="low",
+    )
+    meta = {
+        "title": topic["title"], "summary": topic["summary"], "date": today.isoformat(), "category": category,
+        "description": mk["meta_description"][:170], "keywords": mk["keywords"][:10],
+        "share_text": mk["share_text"][:220], "hashtags": [h.lstrip("#") for h in mk["hashtags"][:5]],
+    }
     path = posts_dir / f"{today.isoformat()}-{_slug(topic['title'])}.md"
     path.write_text(json.dumps(meta, ensure_ascii=False) + "\n---\n" + draft.strip() + "\n", encoding="utf-8")
     log(f"Published {path.name}")

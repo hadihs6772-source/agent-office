@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  models: read
   pages: write
   id-token: write
 
@@ -37,18 +38,17 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
 
-      - name: Agents write today's article
+      - name: Agents write today's article (free GitHub Models, or Claude if a key is set)
+        id: publish
         if: (github.event_name == 'schedule' && github.event.schedule == '17 9 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+        continue-on-error: true   # a bad day for the writer must not stop donations/site updates
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::warning::ANTHROPIC_API_KEY secret is not set; skipping the article."
-          else
-            python -m office publish
-          fi
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m office publish
 
       - name: Read donations from the blockchain
+        continue-on-error: true
         env:
           TRONGRID_API_KEY: ${{ secrets.TRONGRID_API_KEY }}
         run: python -m office deposits
@@ -67,3 +67,8 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      - name: Marketing - notify search engines (IndexNow)
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        run: sleep 60 && python -m office indexnow

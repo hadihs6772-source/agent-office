@@ -17,6 +17,9 @@ class FakeLLM:
     def json(self, role, system, prompt, schema, effort="medium"):
         if role == "editor":
             return {"title": "How to Back Up Your Phone", "summary": "A simple routine.", "outline": ["Why", "How"]}
+        if role == "marketer":
+            return {"meta_description": "Back up your phone in 10 minutes.", "keywords": ["backup", "phone"],
+                    "share_text": "A simple phone backup routine.", "hashtags": ["#backup"]}
         return {"score": self.scores.pop(0), "feedback": "fix step 2"}
 
     def text(self, role, system, prompt, effort="high"):
@@ -37,7 +40,11 @@ def test_publish_and_build(tmp_path):
     index = (out / "index.html").read_text()
     assert OWNER in index and "How to Back Up Your Phone" in index and "<svg" in index
     assert "5.00" in (out / "support.html").read_text()
-    assert (out / "articles" / "2026-12-05-how-to-back-up-your-phone.html").exists()
+    art = (out / "articles" / "2026-12-05-how-to-back-up-your-phone.html").read_text()
+    assert "Back up your phone in 10 minutes." in art and "twitter.com/intent/tweet" in art and '"@type": "Article"' in art
+    assert "how-to-back-up-your-phone.html" in (out / "sitemap.xml").read_text()
+    assert "Sitemap:" in (out / "robots.txt").read_text() and "<rss" in (out / "feed.xml").read_text()
+    assert (out / f"{site.INDEXNOW_KEY}.txt").read_text() == site.INDEXNOW_KEY
 
 
 def test_refresh_deposits_merges_usdt_and_trx(tmp_path, monkeypatch):
@@ -57,3 +64,26 @@ def test_refresh_deposits_merges_usdt_and_trx(tmp_path, monkeypatch):
     deps = site.refresh_deposits(OWNER, f)
     assert [(d["tx_id"], d["token"], d["amount"]) for d in deps] == [("t1", "TRX", "7"), ("u1", "USDT", "2.5")]
     assert len(site.refresh_deposits(OWNER, f)) == 2  # no duplicates
+
+
+def test_github_models_backend_and_indexnow():
+    from office import indexnow
+    from office.ghmodels import GitHubModelsLLM
+
+    sent = []
+
+    def handler(req):
+        sent.append(req)
+        if req.url.host == "models.github.ai":
+            body = json.loads(req.content)
+            content = '```json\n{"score": 88, "feedback": "ok"}\n```' if "JSON" in body["messages"][1]["content"] else "Hello"
+            return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+        return httpx.Response(202)
+
+    c = httpx.Client(transport=httpx.MockTransport(handler))
+    llm = GitHubModelsLLM(token="t", client=c)
+    assert llm.text("writer", "s", "p") == "Hello"
+    assert llm.json("reviewer", "s", "p", {"type": "object"}) == {"score": 88, "feedback": "ok"}
+    assert sent[0].headers["authorization"] == "Bearer t"
+    assert indexnow.submit([site.SITE_URL], client=c) == 202
+    assert json.loads(sent[-1].content)["host"] == "hadihs6772-source.github.io"

@@ -11,10 +11,14 @@ Donation website (fully automatic via GitHub Actions):
   python -m office publish                            agents write and publish one free article
   python -m office deposits                           refresh content/deposits.json from the blockchain
   python -m office build-site                         build the static site into ./site
+  python -m office indexnow                           notify search engines about all pages
+
+The writer uses Claude when ANTHROPIC_API_KEY is set, otherwise the free GitHub Models tier.
 """
 from __future__ import annotations
 
 import argparse
+import os
 
 from .config import ROOT, Settings
 from .ledger import Ledger
@@ -41,6 +45,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("publish")
     sub.add_parser("deposits")
     sub.add_parser("build-site")
+    sub.add_parser("indexnow")
     args = p.parse_args(argv)
 
     s = Settings.load()
@@ -97,10 +102,18 @@ def main(argv: list[str] | None = None) -> None:
         print(f"Wallet          : {s.owner_address}")
 
     elif args.cmd == "publish":
-        from .llm import ClaudeLLM
         from .publisher import publish_article
 
-        llm = ClaudeLLM(ledger, s.max_usd_per_run)
+        if os.environ.get("ANTHROPIC_API_KEY"):
+            from .llm import ClaudeLLM
+
+            llm = ClaudeLLM(ledger, s.max_usd_per_run)
+            print("Writer backend: Claude")
+        else:
+            from .ghmodels import GitHubModelsLLM
+
+            llm = GitHubModelsLLM()
+            print(f"Writer backend: GitHub Models (free) {llm.models[0]}")
         publish_article(llm, POSTS_DIR)
         print(f"API spend: ${llm.spent:.4f}")
 
@@ -115,3 +128,11 @@ def main(argv: list[str] | None = None) -> None:
 
         build_site(POSTS_DIR, DEPOSITS_FILE, SITE_DIR, s.owner_address)
         print(f"site built in {SITE_DIR}")
+
+    elif args.cmd == "indexnow":
+        from .indexnow import submit
+        from .site import article_urls
+
+        urls = article_urls(POSTS_DIR)
+        status = submit(urls)
+        print(f"IndexNow: submitted {len(urls)} URL(s), HTTP {status} (200/202 = accepted)")
