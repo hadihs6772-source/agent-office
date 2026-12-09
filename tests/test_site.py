@@ -16,7 +16,11 @@ class FakeLLM:
 
     def json(self, role, system, prompt, schema, effort="medium"):
         if role == "editor":
-            return {"title": "How to Back Up Your Phone", "summary": "A simple routine.", "outline": ["Why", "How"]}
+            assert "how to back up iphone to computer" in prompt  # real queries reach the editor
+            return {"target_keyword": "how to back up your phone", "search_intent": "save photos safely",
+                    "title": "How to Back Up Your Phone", "seo_title": "How to Back Up Your Phone (Step by Step)",
+                    "slug": "back-up-your-phone", "summary": "A simple routine.", "outline": ["Why", "How"],
+                    "faq": ["How often?"]}
         if role == "marketer":
             return {"meta_description": "Back up your phone in 10 minutes.", "keywords": ["backup", "phone"],
                     "share_text": "A simple phone backup routine.", "hashtags": ["#backup"]}
@@ -26,10 +30,13 @@ class FakeLLM:
         return "## Why\n\nBecause.\n\n## How\n\n1. Step one"
 
 
-def test_publish_and_build(tmp_path):
+def test_publish_and_build(tmp_path, monkeypatch):
+    import office.publisher as pub
+
+    monkeypatch.setattr(pub, "autocomplete", lambda category, log=print: ["how to back up iphone to computer"])
     posts = tmp_path / "posts"
     path = publish_article(FakeLLM([60, 90]), posts, dt.date(2026, 12, 5), log=lambda *_: None)
-    assert path.name == "2026-12-05-how-to-back-up-your-phone.md"
+    assert path.name == "2026-12-05-back-up-your-phone.md"
     assert load_posts(posts)[0]["title"] == "How to Back Up Your Phone"
     assert publish_article(FakeLLM([10, 20]), tmp_path / "p2", log=lambda *_: None) is None
 
@@ -40,9 +47,17 @@ def test_publish_and_build(tmp_path):
     index = (out / "index.html").read_text()
     assert OWNER in index and "How to Back Up Your Phone" in index and "<svg" in index
     assert "5.00" in (out / "support.html").read_text()
-    art = (out / "articles" / "2026-12-05-how-to-back-up-your-phone.html").read_text()
+    art = (out / "articles" / "2026-12-05-back-up-your-phone.html").read_text()
     assert "Back up your phone in 10 minutes." in art and "twitter.com/intent/tweet" in art and '"@type": "Article"' in art
-    assert "how-to-back-up-your-phone.html" in (out / "sitemap.xml").read_text()
+    assert "<title>How to Back Up Your Phone (Step by Step)</title>" in art
+    assert '"BreadcrumbList"' in art and 'og/2026-12-05-back-up-your-phone.png' in art
+    assert (out / "og" / "2026-12-05-back-up-your-phone.png").stat().st_size > 1000
+    sitemap = (out / "sitemap.xml").read_text()
+    assert "back-up-your-phone.html" in sitemap and "categories/" in sitemap and "about.html" in sitemap
+    for f in ("about.html", "404.html", "favicon.png", "favicon.svg", "og/default.png"):
+        assert (out / f).exists(), f
+    cat = next((out / "categories").glob("*.html")).read_text()
+    assert "How to Back Up Your Phone" in cat
     assert "Sitemap:" in (out / "robots.txt").read_text() and "<rss" in (out / "feed.xml").read_text()
     assert (out / f"{site.INDEXNOW_KEY}.txt").read_text() == site.INDEXNOW_KEY
 
@@ -122,3 +137,18 @@ def test_gemini_backend_picks_model_and_parses():
     assert llm.model == "gemini-2.5-flash"
     assert llm.text("writer", "s", "p") == "Article"
     assert llm.json("reviewer", "s", "p", {"type": "object"}) == {"score": 91, "feedback": "good"}
+
+
+def test_autocomplete_collects_long_tail_queries():
+    from office.seo import autocomplete
+
+    def handler(req):
+        q = req.url.params.get("q") or req.url.params.get("query")
+        if "bing" in req.url.host:
+            return httpx.Response(503)  # one source down must not break research
+        return httpx.Response(200, json=[q, [q + " on iphone", q, "short"]])
+
+    c = httpx.Client(transport=httpx.MockTransport(handler))
+    out = autocomplete("everyday software and computer tips", client=c, log=lambda *_: None)
+    assert "how to back up on iphone" in out and "short" not in out
+    assert len(out) == len(set(out))
