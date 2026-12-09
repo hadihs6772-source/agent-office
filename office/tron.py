@@ -6,6 +6,7 @@ buyer to the owner's wallet; we only *read* the public blockchain to see it arri
 from __future__ import annotations
 
 import hashlib
+import time
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -65,6 +66,19 @@ class IncomingPayment:
     token: str = "USDT"
 
 
+def _get(client: httpx.Client, url: str, params: dict, headers: dict) -> dict:
+    """GET with backoff: keyless TronGrid calls from shared CI machines often hit 429."""
+    for attempt in range(6):
+        resp = client.get(url, params=params, headers=headers)
+        if resp.status_code == 429 or resp.status_code >= 500:
+            time.sleep(min(2 ** attempt * 2, 60))
+            continue
+        resp.raise_for_status()
+        return resp.json()
+    resp.raise_for_status()
+    return resp.json()
+
+
 def fetch_incoming_usdt(
     address: str,
     api_key: str | None = None,
@@ -88,9 +102,7 @@ def fetch_incoming_usdt(
     out: list[IncomingPayment] = []
     try:
         while url:
-            resp = client.get(url, params=params, headers=headers)
-            resp.raise_for_status()
-            body = resp.json()
+            body = _get(client, url, params, headers)
             for tx in body.get("data", []):
                 token = tx.get("token_info", {})
                 if token.get("address") != USDT_TRC20_CONTRACT or tx.get("to") != address:
@@ -129,9 +141,7 @@ def fetch_incoming_trx(
     out: list[IncomingPayment] = []
     try:
         while url:
-            resp = client.get(url, params=params, headers=headers)
-            resp.raise_for_status()
-            body = resp.json()
+            body = _get(client, url, params, headers)
             for tx in body.get("data", []):
                 if (tx.get("ret") or [{}])[0].get("contractRet") != "SUCCESS":
                     continue

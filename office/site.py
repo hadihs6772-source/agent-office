@@ -18,6 +18,10 @@ from .tron import fetch_incoming_trx, fetch_incoming_usdt
 SITE_URL = "https://hadihs6772-source.github.io/agent-office/"
 INDEXNOW_KEY = "5c66a62e0fa801753f64d45b608636a1"  # public by design: proves to search engines we own the site
 SITE_NAME = "Plain Guides"
+# Only transfers after the site went live count as donations (older wallet history is not shown).
+LAUNCH_MS = 1796774400000  # 2026-12-09 00:00 UTC
+# Ignore dust: tiny transfers are usually "address poisoning" scams, not donations.
+MIN_AMOUNT = {"USDT": Decimal("0.5"), "TRX": Decimal("1")}
 TAGLINE = "Free, practical how-to guides, written and fact-checked every day by a team of AI agents."
 
 CSS = """
@@ -88,14 +92,19 @@ that writes it. Send <b>USDT (TRC-20)</b> or <b>TRX</b> on the <b>TRON network o
 <a href="{root}support.html" style="margin-left:10px;font-size:14px">See all donations →</a></div></div>"""
 
 
+def _is_donation(token: str, amount: Decimal, ts_ms: int) -> bool:
+    return ts_ms >= LAUNCH_MS and amount >= MIN_AMOUNT.get(token, Decimal(0))
+
+
 def refresh_deposits(address: str, deposits_file: Path, api_key: str | None = None) -> list[dict]:
     """Merge newly seen incoming USDT/TRX transfers into deposits.json (public blockchain data)."""
     known = json.loads(deposits_file.read_text()) if deposits_file.exists() else []
+    known = [d for d in known if _is_donation(d["token"], Decimal(d["amount"]), d["timestamp_ms"])]
     seen = {d["tx_id"] for d in known}
-    since = max((d["timestamp_ms"] for d in known), default=0)
+    since = max([LAUNCH_MS] + [d["timestamp_ms"] for d in known])
     fresh = fetch_incoming_usdt(address, api_key, since) + fetch_incoming_trx(address, api_key, since)
     for p in fresh:
-        if p.tx_id not in seen and p.amount > 0:
+        if p.tx_id not in seen and _is_donation(p.token, p.amount, p.timestamp_ms):
             known.append({"tx_id": p.tx_id, "sender": p.sender, "amount": str(p.amount),
                           "token": p.token, "timestamp_ms": p.timestamp_ms})
             seen.add(p.tx_id)

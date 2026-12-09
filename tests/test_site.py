@@ -53,8 +53,8 @@ def test_refresh_deposits_merges_usdt_and_trx(tmp_path, monkeypatch):
     def handler(req):
         if req.url.path.endswith("/trc20"):
             return httpx.Response(200, json={"data": [{"transaction_id": "u1", "from": "Tb", "to": OWNER, "value": "2500000",
-                "block_timestamp": 10, "token_info": {"address": USDT_TRC20_CONTRACT, "decimals": 6}}], "meta": {}})
-        return httpx.Response(200, json={"data": [{"txID": "t1", "block_timestamp": 20, "ret": [{"contractRet": "SUCCESS"}],
+                "block_timestamp": 1796774400010, "token_info": {"address": USDT_TRC20_CONTRACT, "decimals": 6}}], "meta": {}})
+        return httpx.Response(200, json={"data": [{"txID": "t1", "block_timestamp": 1796774400020, "ret": [{"contractRet": "SUCCESS"}],
             "raw_data": {"contract": [{"type": "TransferContract", "parameter": {"value": {
                 "owner_address": owner_hex, "to_address": owner_hex, "amount": 7000000}}}]}}], "meta": {}})
 
@@ -64,6 +64,10 @@ def test_refresh_deposits_merges_usdt_and_trx(tmp_path, monkeypatch):
     deps = site.refresh_deposits(OWNER, f)
     assert [(d["tx_id"], d["token"], d["amount"]) for d in deps] == [("t1", "TRX", "7"), ("u1", "USDT", "2.5")]
     assert len(site.refresh_deposits(OWNER, f)) == 2  # no duplicates
+    f.write_text(json.dumps([{"tx_id": "old", "sender": "T", "amount": "100", "token": "USDT", "timestamp_ms": 1},
+                             {"tx_id": "dust", "sender": "T", "amount": "0.000002", "token": "TRX",
+                              "timestamp_ms": 1796774400999}]))
+    assert {d["tx_id"] for d in site.refresh_deposits(OWNER, f)} == {"t1", "u1"}  # pre-launch and dust dropped
 
 
 def test_github_models_backend_and_indexnow():
