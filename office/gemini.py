@@ -50,6 +50,7 @@ class GeminiLLM:
         if not self.key:
             raise SystemExit("GEMINI_API_KEY is not set.")
         self.client = client or httpx.Client(timeout=300)
+        self.available: list[str] = []
         self.model = model or os.environ.get("GEMINI_MODEL") or self._auto_model()
         self.calls = 0
         self.spent = 0.0  # free tier
@@ -68,7 +69,16 @@ class GeminiLLM:
             if not body.get("nextPageToken"):
                 break
             params = {"pageSize": 1000, "pageToken": body["nextPageToken"]}
+        self.available = names
         return pick_model(names)
+
+    def _fallback_model(self) -> str | None:
+        """Another usable flash model to try when the current one keeps failing."""
+        rest = [n for n in self.available if n != self.model]
+        try:
+            return pick_model(rest) if rest else None
+        except RuntimeError:
+            return None
 
     def _generate(self, role: str, system: str, prompt: str, json_mode: bool) -> str:
         body: dict = {
@@ -79,15 +89,29 @@ class GeminiLLM:
         if json_mode:
             body["generationConfig"]["responseMimeType"] = "application/json"
         err = ""
-        for attempt in range(5):
-            r = self.client.post(
-                f"{BASE}/models/{self.model}:generateContent",
-                headers={"x-goog-api-key": self.key, "Content-Type": "application/json"},
-                json=body,
-            )
+        switched = False
+        for attempt in range(6):
+            if attempt == 3 and not switched:  # same model failed 3 times: try another one
+                alt = self._fallback_model()
+                if alt:
+                    print(f"  Gemini: switching from {self.model} to {alt} after repeated failures ({err})")
+                    self.model, switched = alt, True
+            try:
+                r = self.client.post(
+                    f"{BASE}/models/{self.model}:generateContent",
+                    headers={"x-goog-api-key": self.key, "Content-Type": "application/json"},
+                    json=body,
+                    timeout=httpx.Timeout(240, connect=20),
+                )
+            except (httpx.TimeoutException, httpx.TransportError) as e:
+                err = type(e).__name__
+                print(f"  Gemini {role}: {err}, retrying...")
+                time.sleep(min(20 * (attempt + 1), 60))
+                continue
             self.calls += 1
             if r.status_code in (429, 500, 502, 503, 504):
                 err = f"HTTP {r.status_code}: {r.text[:200]}"
+                print(f"  Gemini {role}: {err[:80]}, retrying...")
                 time.sleep(min(15 * (attempt + 1), 60))  # free tier: a few requests per minute
                 continue
             if r.status_code >= 400:

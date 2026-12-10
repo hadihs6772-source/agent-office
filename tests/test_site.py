@@ -152,3 +152,34 @@ def test_autocomplete_collects_long_tail_queries():
     out = autocomplete("everyday software and computer tips", client=c, log=lambda *_: None)
     assert "how to back up on iphone" in out and "short" not in out
     assert len(out) == len(set(out))
+
+
+def test_gemini_retries_after_timeout(monkeypatch):
+    import office.gemini as gem
+
+    monkeypatch.setattr(gem.time, "sleep", lambda s: None)
+    n = {"post": 0}
+
+    def handler(req):
+        if req.method == "GET":
+            return httpx.Response(200, json={"models": [
+                {"name": "models/gemini-9-flash", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/gemini-8-flash", "supportedGenerationMethods": ["generateContent"]}]})
+        n["post"] += 1
+        if "gemini-9-flash" in req.url.path:
+            raise httpx.ReadTimeout("slow", request=req)
+        return httpx.Response(200, json={"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": "ok"}]}}]})
+
+    llm = gem.GeminiLLM(api_key="k", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert llm.model == "gemini-9-flash"
+    assert llm.text("writer", "s", "p") == "ok"
+    assert llm.model == "gemini-8-flash"  # switched after repeated timeouts
+
+
+def test_publish_once_per_day(tmp_path, monkeypatch):
+    import office.publisher as pub
+
+    monkeypatch.setattr(pub, "autocomplete", lambda category, log=print: ["how to back up iphone to computer"])
+    posts = tmp_path / "posts"
+    assert publish_article(FakeLLM([90]), posts, dt.date(2026, 12, 5), log=lambda *_: None)
+    assert publish_article(FakeLLM([90]), posts, dt.date(2026, 12, 5), log=lambda *_: None) is None

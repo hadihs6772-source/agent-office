@@ -73,6 +73,9 @@ def publish_article(llm: LLM, posts_dir: Path, today: dt.date | None = None, log
     today = today or dt.date.today()
     posts_dir.mkdir(parents=True, exist_ok=True)
     existing = load_posts(posts_dir)
+    if any(p["date"] == today.isoformat() for p in existing):
+        log(f"An article for {today.isoformat()} is already published; nothing to do.")
+        return None
     past = [p.get("target_keyword") or p["title"] for p in existing]
     category = CATEGORIES[today.toordinal() % len(CATEGORIES)]
 
