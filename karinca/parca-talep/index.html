@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karınca Parça · Parça talebi</title>
+<meta name="claude:search" content="A Turkish spare-parts request form for a car repair workshop. The customer enters brand, model, year, chassis number and the part they need, then sends the request as a ready WhatsApp message or copies it. Dark asphalt and safety-yellow work-order look with a small ant mark.">
+<meta name="description" content="Oto Karınca: aracınız için doğru yedek parça, atölyede garantili montaj. Şasi numaranızla parça talebi gönderin, fiyatı WhatsApp'tan alın.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, trustworthy workshop talk; short Turkish sentences.
+   IDEA: a printed workshop work order (iş emri) the customer fills in.
+   PICTURE: the form itself as a yellow-edged ticket, with an ant mark.
+   COLOUR and TYPE: asphalt #1b1c1e, safety yellow #f6c500, white ticket; Barlow Condensed + Barlow.
+   LAYOUT: header band, ticket form centre, three steps and contact below. */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#121314);--band:#1b1c1e;--ink:light-dark(#17181a,#eceae4);--mut:light-dark(#5c5d60,#a5a39d);--card:light-dark(#fff,#1d1e20);--line:light-dark(#d9d7d0,#34353a);--y:#f6c500;--y2:#d9a900;--ok:#1f8a4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.2px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+header.band{background:var(--band);color:#f4f2ec;padding-bottom:110px;background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(246,197,0,.06) 22px 44px)}
+.wrap{max-width:1040px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600}
+.brand svg{width:44px;height:44px;flex:none}
+.brand b{font-family:"Barlow Condensed";font-size:24px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:22px 0 10px;text-wrap:balance}
+h1 span{color:var(--y)}
+.lead{max-width:60ch;color:#cfccc4;margin:0;font-size:17px}
+main{margin-top:-90px;position:relative}
+.ticket{background:var(--card);border-radius:14px;border-top:10px solid var(--y);box-shadow:0 18px 40px rgba(0,0,0,.18);padding:clamp(18px,3vw,34px);max-width:760px;margin:0 auto}
+.tk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:18px}
+.tk-h h2{margin:0;font-size:28px}
+.tk-h small{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.full{grid-column:1/-1}.two{grid-column:span 2}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+label i{font-style:normal;color:#c0392b}
+.hint{display:block;color:var(--mut);font-size:13px;font-weight:400;margin-top:4px}
+input,select,textarea{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:light-dark(#faf9f6,#151617);border:1.5px solid var(--line);border-radius:9px;padding:11px 12px;min-height:46px}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:1px;border-color:var(--y2)}
+#vin{text-transform:uppercase;letter-spacing:1.5px;font-variant-numeric:tabular-nums}
+.bad{border-color:#c0392b}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;margin:0;font-weight:500}
+.seg input{width:20px;min-height:20px;margin-top:2px;accent-color:var(--y2)}
+.seg label:has(input:checked){border-color:var(--y2);background:light-dark(#fff8d6,#2a2610)}
+.seg b{display:block}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:600 17px Barlow,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.wa{background:#1f8a4c;color:#fff;flex:1 1 260px}
+.wa[aria-disabled=true]{background:#9aa39d;pointer-events:none}
+.cp{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.msg{margin-top:14px;font-size:14px;color:var(--mut);min-height:1.4em}
+.msg.err{color:#c0392b}.msg.ok{color:var(--ok)}
+details{margin-top:14px;font-size:14px}
+pre{white-space:pre-wrap;background:light-dark(#f4f2ec,#151617);border-radius:8px;padding:12px;margin:8px 0 0;font:14px/1.5 Barlow,sans-serif}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1040px;margin:0 auto}
+.step{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--y);color:#1b1c1e;font-size:20px;font-weight:700}
+.step h3{margin:10px 0 4px;font-size:18px}
+.step p{margin:0;color:var(--mut);font-size:15px}
+footer{background:var(--band);color:#d7d4cc}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between}
+footer a{color:var(--y)}
+footer p{margin:4px 0}
+.nowrap{white-space:nowrap}
+.kvkk{max-width:760px;margin:12px auto 0;font-size:13px;color:var(--mut);text-align:center}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.two{grid-column:auto}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.seg{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.ticket{animation:up .5s ease-out}@keyframes up{from{transform:translateY(14px);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#f6c500"/><g fill="#1b1c1e"><ellipse cx="14" cy="26" rx="5" ry="4"/><ellipse cx="23" cy="26" rx="4" ry="3.3"/><ellipse cx="33" cy="25" rx="7" ry="5.5"/></g><g stroke="#1b1c1e" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M11 23l-3-6M13 22l1-7M20 29l-3 7M23 29v8M26 29l3 7M20 23l-2-5M26 23l2-5"/></g></svg>
+      <div><b>Oto Karınca</b><br><span style="color:#bdb9b0;font-size:14px">Karınca Yedek Parça · Avcılar, İstanbul</span></div>
+    </div>
+    <h1>Aracınıza <span>doğru parça</span>, atölyede garantili montaj</h1>
+    <p class="lead">Hangi parçaya ihtiyacınız olduğunu yazın, şasi numaranızla doğru parçayı biz bulalım. Fiyatı WhatsApp'tan size iletelim, onaylarsanız montajı atölyemizde yapalım.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <form class="ticket" id="f" novalidate>
+    <div class="tk-h"><h2>Parça talep formu</h2><small>Yaklaşık 1 dakika sürer</small></div>
+    <div class="grid">
+      <div><label for="marka">Marka <i>*</i></label>
+        <select id="marka" required><option value="">Seçin</option></select></div>
+      <div><label for="model">Model <i>*</i></label><input id="model" required placeholder="ör. Clio, Egea, Corolla" autocomplete="off"></div>
+      <div><label for="yil">Model yılı</label><input id="yil" inputmode="numeric" maxlength="4" placeholder="ör. 2016"></div>
+      <div class="two"><label for="vin">Şasi numarası (VIN)</label>
+        <input id="vin" maxlength="17" placeholder="17 haneli şasi no" autocomplete="off">
+        <span class="hint">Ruhsatın <b>E</b> bölümünde yazar. Doğru parçayı bulmamızı garanti eder.</span></div>
+      <div><label for="motor">Motor / yakıt</label><input id="motor" placeholder="ör. 1.5 dCi dizel"></div>
+      <div class="full"><label for="parca">İhtiyacınız olan parça(lar) <i>*</i></label>
+        <textarea id="parca" required placeholder="ör. Ön fren balatası ve ön disk takımı"></textarea></div>
+      <div class="full"><label>Teslimat</label>
+        <div class="seg">
+          <label><input type="radio" name="tes" value="Atölyede montaj" checked><span><b>Atölyede montaj</b><small>Parçayı biz takalım, işçilik garantili.</small></span></label>
+          <label><input type="radio" name="tes" value="Elden teslim" ><span><b>Elden teslim</b><small>Parçayı atölyeden kendiniz alın.</small></span></label>
+        </div></div>
+      <div><label for="ad">Adınız <i>*</i></label><input id="ad" required autocomplete="name"></div>
+      <div class="two"><label for="not">Not</label><input id="not" placeholder="ör. Orijinal parça tercih ederim"></div>
+    </div>
+    <div class="acts">
+      <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">WhatsApp ile gönder</a>
+      <button class="btn cp" type="button" id="cp">Mesajı kopyala</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite">Zorunlu alanları (*) doldurunca gönder butonu açılır.</p>
+    <details><summary>Gönderilecek mesajı gör</summary><pre id="pv"></pre></details>
+  </form>
+  <p class="kvkk">Bu sayfa hiçbir bilgi kaydetmez. Bilgileriniz yalnızca sizin göndereceğiniz WhatsApp mesajıyla bize ulaşır.</p>
+</main>
+
+<section class="band" style="padding-top:8px">
+  <div class="steps">
+    <div class="step"><span class="num">1</span><h3>Talebinizi gönderin</h3><p>Araç bilgileri ve şasi numarasıyla parçayı yazın.</p></div>
+    <div class="step"><span class="num">2</span><h3>Fiyatı alın</h3><p>Doğru parçayı bulup fiyat ve teslim süresini WhatsApp'tan bildiririz.</p></div>
+    <div class="step"><span class="num">3</span><h3>Montaj ya da teslim</h3><p>Onaylarsanız atölyemizde takarız ya da parçayı elden alırsınız.</p></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div><p><b>Oto Karınca</b></p><p>Tahtakale Mah. İstanbul Cad. No:45, Avcılar / İstanbul</p></div>
+    <div><p>Telefon: <a href="tel:+902126870507" class="nowrap">0212 687 05 07</a></p><p><a href="https://www.otokarinca.com/">otokarinca.com</a></p></div>
+  </div>
+</footer>
+
+<script>
+{
+  // WhatsApp number of the workshop in international format, digits only. CONFIRM before going live.
+  const WHATSAPP = "902126870507";
+  const MARKALAR = ["Renault","Fiat","Volkswagen","Toyota","Ford","Hyundai","Opel","Peugeot","Citroën","Dacia","Honda","Mercedes-Benz","BMW","Audi","Skoda","Seat","Kia","Nissan","Diğer"];
+  const $ = id => document.getElementById(id);
+  $("marka").insertAdjacentHTML("beforeend", MARKALAR.map(m => `<option>${m}</option>`).join(""));
+  const LS = "karinca-talep-v1", ids = ["marka","model","yil","vin","motor","parca","ad","not"];
+  try { const s = JSON.parse(localStorage.getItem(LS) || "{}"); ids.forEach(k => { if (s[k]) $(k).value = s[k]; }); if (s.tes) document.querySelector(`input[name=tes][value="${s.tes}"]`)?.click(); } catch (e) {}
+
+  const val = k => $(k).value.trim();
+  const tes = () => document.querySelector("input[name=tes]:checked").value;
+  function text() {
+    const l = ["Merhaba Oto Karınca, parça fiyatı almak istiyorum.", "",
+      `Araç: ${val("marka")} ${val("model")}${val("yil") ? " (" + val("yil") + ")" : ""}`];
+    if (val("motor")) l.push(`Motor: ${val("motor")}`);
+    if (val("vin")) l.push(`Şasi no: ${val("vin").toUpperCase()}`);
+    l.push(`Parça: ${val("parca")}`, `Teslimat: ${tes()}`);
+    if (val("not")) l.push(`Not: ${val("not")}`);
+    l.push("", `Ad: ${val("ad")}`);
+    return l.join("\n");
+  }
+  function check() {
+    const vin = val("vin"), vinBad = vin && !/^[A-HJ-NPR-Z0-9]{17}$/i.test(vin);
+    const yil = val("yil"), yilBad = yil && !/^(19[5-9]\d|20[0-4]\d)$/.test(yil);
+    $("vin").classList.toggle("bad", !!vinBad); $("yil").classList.toggle("bad", !!yilBad);
+    const ok = ["marka","model","parca","ad"].every(k => val(k)) && !vinBad && !yilBad;
+    const t = text(); $("pv").textContent = t;
+    $("wa").href = ok ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}` : "#";
+    $("wa").setAttribute("aria-disabled", String(!ok));
+    const m = $("msg"); m.className = "msg" + (vinBad || yilBad ? " err" : ok ? " ok" : "");
+    m.textContent = vinBad ? "Şasi numarası 17 hane olmalı (I, O, Q harfleri kullanılmaz)." :
+      yilBad ? "Model yılını 4 haneli yazın, ör. 2016." :
+      ok ? "Hazır. WhatsApp ile gönderebilir ya da mesajı kopyalayabilirsiniz." : "Zorunlu alanları (*) doldurunca gönder butonu açılır.";
+    try { const s = {}; ids.forEach(k => s[k] = $(k).value); s.tes = tes(); localStorage.setItem(LS, JSON.stringify(s)); } catch (e) {}
+    return ok;
+  }
+  $("f").addEventListener("input", check);
+  $("f").addEventListener("submit", e => e.preventDefault());
+  $("cp").addEventListener("click", async () => {
+    const m = $("msg");
+    try { await navigator.clipboard.writeText(text()); m.className = "msg ok"; m.textContent = "Mesaj kopyalandı. WhatsApp'ta 0212 687 05 07 numarasına yapıştırabilirsiniz."; }
+    catch (e) { m.className = "msg err"; m.textContent = "Kopyalanamadı. Aşağıdaki mesajı elle seçip kopyalayın."; document.querySelector("details").open = true; }
+  });
+  check();
+}
+</script>
+</body>
+</html>
