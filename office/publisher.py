@@ -113,11 +113,11 @@ def publish_article(llm: LLM, posts_dir: Path, today: dt.date | None = None, log
         "helpful answer. Write in clear, plain English with concrete steps and examples. 1,000-1,600 words in "
         "Markdown. Use ## for section headings (no # title) and ### for sub-steps. SEO rules: answer the "
         "searcher's question directly in the first 2-3 sentences; use the target keyword naturally in the first "
-        "100 words and in one or two headings, never stuffed; use related terms people would expect; use short "
+        "100 words and in one or two headings, never stuffed; if the keyword is phrased in the first person (e.g. 'my laptop'), use natural wording ('your laptop') instead of forcing the exact phrase; use related terms people would expect; use short "
         "paragraphs, numbered steps and lists where they help; finish with a '## Frequently asked questions' "
         "section where each question is a ### heading followed by a short, direct answer. "
-        "Never invent statistics, quotes or sources; say 'check the official documentation' where details "
-        "change over time. " + HONESTY
+        "Never invent statistics, quotes or sources, and avoid unverifiable numeric promises such as 'cuts the "
+        "time in half'; say 'check the official documentation' where details change over time. " + HONESTY
     )
     brief = (
         f"Target keyword: {topic['target_keyword']}\nSearch intent: {topic['search_intent']}\n"
@@ -131,7 +131,8 @@ def publish_article(llm: LLM, posts_dir: Path, today: dt.date | None = None, log
             "You are a strict fact-checking editor and SEO reviewer. Score 0-100 for accuracy, usefulness, "
             "clarity and how completely it satisfies the search intent (does it answer the question up front? "
             "would the searcher need to look elsewhere?). Any false, outdated-as-fact, or risky claim caps the "
-            "score at 60. Keyword stuffing or filler caps it at 70. " + HONESTY,
+            "score at 60. Keyword stuffing, an unnaturally forced keyword phrase, unverifiable numeric promises or "
+            "filler cap it at 80 and must be named in the feedback. " + HONESTY,
             f"Target keyword: {topic['target_keyword']}\nSearch intent: {topic['search_intent']}\n"
             f"Title: {topic['title']}\n\n{draft}",
             REVIEW_SCHEMA,
