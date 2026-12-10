@@ -73,12 +73,19 @@ class GeminiLLM:
         return pick_model(names)
 
     def _fallback_model(self) -> str | None:
-        """Another usable flash model to try when the current one keeps failing."""
-        rest = [n for n in self.available if n != self.model]
-        try:
-            return pick_model(rest) if rest else None
-        except RuntimeError:
-            return None
+        """Next model to try when the current one keeps failing: other stable flash models first, then lite ones."""
+        tried = getattr(self, "_tried", set()) | {self.model}
+        self._tried = tried
+        rest = [n for n in self.available if n not in tried]
+        flash = [n for n in rest if "flash" in n.lower() and not any(
+            x in n.lower() for x in ("tts", "image", "live", "audio", "embedding"))]
+        normal = [n for n in flash if "lite" not in n.lower()]
+        for pool in (normal, flash):
+            try:
+                return pick_model(pool) if pool else None
+            except RuntimeError:
+                continue
+        return None
 
     def _generate(self, role: str, system: str, prompt: str, json_mode: bool) -> str:
         body: dict = {
@@ -89,13 +96,14 @@ class GeminiLLM:
         if json_mode:
             body["generationConfig"]["responseMimeType"] = "application/json"
         err = ""
-        switched = False
-        for attempt in range(6):
-            if attempt == 3 and not switched:  # same model failed 3 times: try another one
+        fails_on_model = 0
+        for attempt in range(12):  # free tier gets "high demand" spikes: be patient (up to ~15 min)
+            if fails_on_model >= 3:  # this model failed 3 times in a row: try the next one
                 alt = self._fallback_model()
                 if alt:
-                    print(f"  Gemini: switching from {self.model} to {alt} after repeated failures ({err})")
-                    self.model, switched = alt, True
+                    print(f"  Gemini: switching from {self.model} to {alt} ({err[:60]})")
+                    self.model = alt
+                fails_on_model = 0
             try:
                 r = self.client.post(
                     f"{BASE}/models/{self.model}:generateContent",
@@ -105,14 +113,16 @@ class GeminiLLM:
                 )
             except (httpx.TimeoutException, httpx.TransportError) as e:
                 err = type(e).__name__
+                fails_on_model += 1
                 print(f"  Gemini {role}: {err}, retrying...")
-                time.sleep(min(20 * (attempt + 1), 60))
+                time.sleep(min(20 * (attempt + 1), 90))
                 continue
             self.calls += 1
             if r.status_code in (429, 500, 502, 503, 504):
                 err = f"HTTP {r.status_code}: {r.text[:200]}"
-                print(f"  Gemini {role}: {err[:80]}, retrying...")
-                time.sleep(min(15 * (attempt + 1), 60))  # free tier: a few requests per minute
+                fails_on_model += 1
+                print(f"  Gemini {role}: HTTP {r.status_code}, retrying...")
+                time.sleep(min(20 * (attempt + 1), 90))  # free tier: a few requests per minute
                 continue
             if r.status_code >= 400:
                 raise RuntimeError(f"{role}: Gemini HTTP {r.status_code}: {r.text[:300]}")

@@ -3,7 +3,8 @@ name: office
 on:
   schedule:
     - cron: "17 9 * * *"     # daily: agents write and publish one article
-    - cron: "23 16 * * *"    # second chance the same day if the morning attempt failed
+    - cron: "23 13 * * *"    # second chance the same day if the morning attempt failed
+    - cron: "47 18 * * *"    # third chance (free AI servers sometimes have demand spikes)
     - cron: "41 */6 * * *"   # every 6 hours: refresh donations from the blockchain
   workflow_dispatch:
     inputs:
@@ -41,7 +42,7 @@ jobs:
 
       - name: Agents write today's article (free Gemini, or Claude if a key is set)
         id: publish
-        if: (github.event_name == 'schedule' && (github.event.schedule == '17 9 * * *' || github.event.schedule == '23 16 * * *')) || (github.event_name == 'workflow_dispatch' && inputs.publish)
+        if: (github.event_name == 'schedule' && (github.event.schedule == '17 9 * * *' || github.event.schedule == '23 13 * * *' || github.event.schedule == '47 18 * * *')) || (github.event_name == 'workflow_dispatch' && inputs.publish)
         continue-on-error: true   # a bad day for the writer must not stop donations/site updates
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -46,7 +46,7 @@ def autocomplete(category: str, client: httpx.Client | None = None, log=print) -
     try:
         for seed in seeds:
             for url, params in ((GOOGLE, {"client": "firefox", "hl": "en", "q": seed}),
-                                (BING, {"query": seed, "language": "en-US"})):
+                                ((GOOGLE, {"client": "firefox", "hl": "en", "q": seed + " for beginners"}))):
                 try:
                     found += _suggest(client, url, params)
                 except (httpx.HTTPError, ValueError) as e:

@@ -144,8 +144,8 @@ def test_autocomplete_collects_long_tail_queries():
 
     def handler(req):
         q = req.url.params.get("q") or req.url.params.get("query")
-        if "bing" in req.url.host:
-            return httpx.Response(503)  # one source down must not break research
+        if q.endswith("for beginners"):
+            return httpx.Response(503)  # a failing lookup must not break research
         return httpx.Response(200, json=[q, [q + " on iphone", q, "short"]])
 
     c = httpx.Client(transport=httpx.MockTransport(handler))
