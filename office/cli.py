@@ -13,6 +13,9 @@ Donation website (fully automatic via GitHub Actions):
   python -m office build-site                         build the static site into ./site
   python -m office indexnow                           notify search engines about all pages
 
+Team:
+  python -m office zahra-idea                         Zahra writes today's idea into team/ideas/ (free backends only)
+
 Writer backend: Claude if ANTHROPIC_API_KEY is set, else Gemini if GEMINI_API_KEY is set (free), else GitHub Models.
 """
 from __future__ import annotations
@@ -46,6 +49,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("deposits")
     sub.add_parser("build-site")
     sub.add_parser("indexnow")
+    sub.add_parser("zahra-idea")
     args = p.parse_args(argv)
 
     s = Settings.load()
@@ -121,6 +125,11 @@ def main(argv: list[str] | None = None) -> None:
             print(f"Writer backend: GitHub Models (free) {llm.models[0]}")
         publish_article(llm, POSTS_DIR)
         print(f"API spend: ${llm.spent:.4f}")
+
+    elif args.cmd == "zahra-idea":
+        from .zahra import free_llm, write_idea
+
+        print(f"Zahra's idea: {write_idea(free_llm())}")
 
     elif args.cmd == "deposits":
         from .site import refresh_deposits

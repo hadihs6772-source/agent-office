@@ -1,0 +1,35 @@
+name: team
+
+on:
+  schedule:
+    - cron: "33 6 * * *"     # daily: Zahra writes a new idea while the owner is away
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  models: read
+
+concurrency:
+  group: office
+  cancel-in-progress: false
+
+jobs:
+  zahra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Zahra writes today's idea (free Gemini, else GitHub Models)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m office zahra-idea
+      - name: Save idea
+        run: |
+          git config user.name "agent-office-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add team/ideas
+          git diff --cached --quiet || (git commit -m "team: Zahra's idea of the day" && git pull --rebase && git push)
