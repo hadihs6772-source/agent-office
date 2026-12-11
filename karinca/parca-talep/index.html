@@ -4,30 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Karınca Parça · Parça talebi</title>
-<meta name="claude:search" content="A Turkish spare-parts request form for a car repair workshop. The customer enters brand, model, year, chassis number and the part they need, then sends the request as a ready WhatsApp message or copies it. Dark asphalt and safety-yellow work-order look with a small ant mark.">
+<meta name="claude:search" content="A Turkish spare-parts request form for a car repair workshop. The customer enters brand, model, year, chassis number and the part they need, then sends the request as a ready WhatsApp message or copies it. Black and orange workshop look with the ant mascot banner on top.">
 <meta name="description" content="Oto Karınca: aracınız için doğru yedek parça, atölyede garantili montaj. Şasi numaranızla parça talebi gönderin, fiyatı WhatsApp'tan alın.">
+<link rel="icon" href="../assets/logo-256.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: plain, trustworthy workshop talk; short Turkish sentences.
    IDEA: a printed workshop work order (iş emri) the customer fills in.
-   PICTURE: the form itself as a yellow-edged ticket, with an ant mark.
-   COLOUR and TYPE: asphalt #1b1c1e, safety yellow #f6c500, white ticket; Barlow Condensed + Barlow.
-   LAYOUT: header band, ticket form centre, three steps and contact below. */
-:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#121314);--band:#1b1c1e;--ink:light-dark(#17181a,#eceae4);--mut:light-dark(#5c5d60,#a5a39d);--card:light-dark(#fff,#1d1e20);--line:light-dark(#d9d7d0,#34353a);--y:#f6c500;--y2:#d9a900;--ok:#1f8a4c}
+   PICTURE: the real Oto Karınca banner (ant mascot, chrome and orange) over the form ticket.
+   COLOUR and TYPE: brand black #0b0b0c, Karınca orange #f57c00 / #c94a00, chrome #c9ccd1; Saira italic + Barlow.
+   LAYOUT: banner band, ticket form centre, three steps and contact below. */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#121314);--band:#0b0b0c;--ink:light-dark(#17181a,#eceae4);--mut:light-dark(#5c5d60,#a5a39d);--card:light-dark(#fff,#1d1e20);--line:light-dark(#d9d7d0,#34353a);--y:#f57c00;--y2:#c94a00;--ok:#1f8a4c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.2px}
+h1,h2,.num{font-family:Saira,Barlow,sans-serif;font-style:italic;font-weight:800;letter-spacing:.2px}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-header.band{background:var(--band);color:#f4f2ec;padding-bottom:110px;background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(246,197,0,.06) 22px 44px)}
+header.band{background:var(--band);color:#f4f2ec;padding-top:0;padding-bottom:110px;text-align:center}
+.hero{display:block;width:100%;max-width:1100px;height:auto;aspect-ratio:3/1;margin:0 auto;object-fit:cover}
 .wrap{max-width:1040px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:12px;font-weight:600}
 .brand svg{width:44px;height:44px;flex:none}
-.brand b{font-family:"Barlow Condensed";font-size:24px}
+.foot-logo{width:72px;height:72px;flex:none}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:22px 0 10px;text-wrap:balance}
 h1 span{color:var(--y)}
-.lead{max-width:60ch;color:#cfccc4;margin:0;font-size:17px}
+.lead{max-width:60ch;color:#cfccc4;margin:0 auto;font-size:17px}
 main{margin-top:-90px;position:relative}
 .ticket{background:var(--card);border-radius:14px;border-top:10px solid var(--y);box-shadow:0 18px 40px rgba(0,0,0,.18);padding:clamp(18px,3vw,34px);max-width:760px;margin:0 auto}
 .tk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:18px}
@@ -46,7 +48,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;margin:0;font-weight:500}
 .seg input{width:20px;min-height:20px;margin-top:2px;accent-color:var(--y2)}
-.seg label:has(input:checked){border-color:var(--y2);background:light-dark(#fff8d6,#2a2610)}
+.seg label:has(input:checked){border-color:var(--y);background:light-dark(#fff1e3,#2a1a0c)}
 .seg b{display:block}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;font:600 17px Barlow,sans-serif;border:0;cursor:pointer;text-decoration:none}
@@ -59,11 +61,11 @@ details{margin-top:14px;font-size:14px}
 pre{white-space:pre-wrap;background:light-dark(#f4f2ec,#151617);border-radius:8px;padding:12px;margin:8px 0 0;font:14px/1.5 Barlow,sans-serif}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1040px;margin:0 auto}
 .step{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--line)}
-.num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--y);color:#1b1c1e;font-size:20px;font-weight:700}
+.num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--y);color:#0b0b0c;font-size:20px}
 .step h3{margin:10px 0 4px;font-size:18px}
 .step p{margin:0;color:var(--mut);font-size:15px}
 footer{background:var(--band);color:#d7d4cc}
-footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
 footer a{color:var(--y)}
 footer p{margin:4px 0}
 .nowrap{white-space:nowrap}
@@ -75,11 +77,8 @@ footer p{margin:4px 0}
 </head>
 <body>
 <header class="band">
-  <div class="wrap">
-    <div class="brand">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#f6c500"/><g fill="#1b1c1e"><ellipse cx="14" cy="26" rx="5" ry="4"/><ellipse cx="23" cy="26" rx="4" ry="3.3"/><ellipse cx="33" cy="25" rx="7" ry="5.5"/></g><g stroke="#1b1c1e" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M11 23l-3-6M13 22l1-7M20 29l-3 7M23 29v8M26 29l3 7M20 23l-2-5M26 23l2-5"/></g></svg>
-      <div><b>Oto Karınca</b><br><span style="color:#bdb9b0;font-size:14px">Karınca Yedek Parça · Avcılar, İstanbul</span></div>
-    </div>
+  <img class="hero" src="../assets/banner-1600.webp" srcset="../assets/banner-900.webp 900w, ../assets/banner-1600.webp 1600w" sizes="(max-width:1100px) 100vw, 1100px" width="1600" height="533" alt="Oto Karınca · Bakım ve Yedek Parça Servisi">
+  <div class="wrap" style="padding-inline:max(5vw,16px)">
     <h1>Aracınıza <span>doğru parça</span>, atölyede garantili montaj</h1>
     <p class="lead">Hangi parçaya ihtiyacınız olduğunu yazın, şasi numaranızla doğru parçayı biz bulalım. Fiyatı WhatsApp'tan size iletelim, onaylarsanız montajı atölyemizde yapalım.</p>
   </div>
@@ -127,7 +126,7 @@ footer p{margin:4px 0}
 
 <footer class="band">
   <div class="wrap">
-    <div><p><b>Oto Karınca</b></p><p>Tahtakale Mah. İstanbul Cad. No:45, Avcılar / İstanbul</p></div>
+    <div class="brand"><img class="foot-logo" src="../assets/logo-256.webp" width="72" height="72" alt="Oto Karınca logosu"><div><p><b>Oto Karınca</b> · Bakım ve Yedek Parça Servisi</p><p>Tahtakale Mah. İstanbul Cad. No:45, Avcılar / İstanbul</p></div></div>
     <div><p>Telefon: <a href="tel:+902126870507" class="nowrap">0212 687 05 07</a></p><p><a href="https://www.otokarinca.com/">otokarinca.com</a></p></div>
   </div>
 </footer>
