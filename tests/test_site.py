@@ -183,3 +183,13 @@ def test_publish_once_per_day(tmp_path, monkeypatch):
     posts = tmp_path / "posts"
     assert publish_article(FakeLLM([90]), posts, dt.date(2026, 12, 5), log=lambda *_: None)
     assert publish_article(FakeLLM([90]), posts, dt.date(2026, 12, 5), log=lambda *_: None) is None
+
+
+def test_karinca_form_is_copied_to_parca(tmp_path):
+    from office.site import _karinca_form
+
+    src = tmp_path / "form.html"
+    src.write_text("<!DOCTYPE html><title>Karınca</title>", encoding="utf-8")
+    (tmp_path / "site").mkdir()
+    _karinca_form(tmp_path / "site", src)
+    assert (tmp_path / "site" / "parca" / "index.html").read_text(encoding="utf-8").startswith("<!DOCTYPE html>")
