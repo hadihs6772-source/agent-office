@@ -13,6 +13,7 @@
 - **/fiyat**: «Talep ettiğiniz parça için fiyatımız: ___ TL (orijinal / muadil: ___). Montaj dahil toplam: ___ TL. Parça ___ gün içinde hazır olur. Onaylıyor musunuz?»
 - **/randevu**: «Montaj için uygun gün ve saatinizi yazar mısınız? Adresimiz: Tahtakale Mah. İstanbul Cad. No:45, Avcılar.»
 - **/konum**: «Konumumuz: Oto Karınca, Tahtakale Mah. İstanbul Cad. No:45, Avcılar / İstanbul.» (لوکیشن گوگل‌مپ را هم ضمیمه کنید)
+- **/form**: «Parça talebinizi bu formdan 1 dakikada gönderebilirsiniz. Araç bilgilerinizi ve ihtiyacınız olan parçayı yazın, mesaj otomatik olarak bize gelir: https://hadihs6772-source.github.io/agent-office/parca/»
 - **/tesekkur**: «Bizi tercih ettiğiniz için teşekkürler! Memnun kaldıysanız Google'da kısa bir yorum yazarsanız çok seviniriz: ___ (yorum linki)»
 
 ## توضیح پروفایل کسب‌وکار (گوگل و WhatsApp)
