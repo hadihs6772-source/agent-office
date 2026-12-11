@@ -382,6 +382,7 @@ def _write_seo_files(out_dir: Path, posts: list[dict], cats: list[str]) -> None:
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + sm + "</urlset>")
     (out_dir / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n")
+    _karinca_form(out_dir)
     items = "".join(
         f"<item><title>{e(p['title'])}</title><link>{SITE_URL}{_art_path(p)}</link>"
         f"<guid>{SITE_URL}{_art_path(p)}</guid><category>{e(_cat_name(p['category']))}</category>"
@@ -391,3 +392,13 @@ def _write_seo_files(out_dir: Path, posts: list[dict], cats: list[str]) -> None:
     (out_dir / "feed.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{SITE_NAME}</title>'
         f"<link>{SITE_URL}</link><description>{e(TAGLINE)}</description><language>en</language>{items}</channel></rss>")
+
+
+KARINCA_FORM = Path(__file__).resolve().parent.parent / "karinca" / "parca-talep" / "index.html"
+
+
+def _karinca_form(out_dir: Path, source: Path = KARINCA_FORM) -> None:
+    """Oto Karınca's parts-request form, served as-is at <site>/parca/ (a single self-contained page)."""
+    if source.exists():
+        (out_dir / "parca").mkdir(exist_ok=True)
+        (out_dir / "parca" / "index.html").write_bytes(source.read_bytes())
