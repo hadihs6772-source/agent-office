@@ -52,6 +52,12 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("zahra-idea")
     args = p.parse_args(argv)
 
+    if args.cmd == "zahra-idea":  # needs no wallet settings
+        from .zahra import free_llm, write_idea
+
+        print(f"Zahra's idea: {write_idea(free_llm())}")
+        return
+
     s = Settings.load()
     ledger = Ledger(s.data_dir / "office.db")
 
@@ -125,11 +131,6 @@ def main(argv: list[str] | None = None) -> None:
             print(f"Writer backend: GitHub Models (free) {llm.models[0]}")
         publish_article(llm, POSTS_DIR)
         print(f"API spend: ${llm.spent:.4f}")
-
-    elif args.cmd == "zahra-idea":
-        from .zahra import free_llm, write_idea
-
-        print(f"Zahra's idea: {write_idea(free_llm())}")
 
     elif args.cmd == "deposits":
         from .site import refresh_deposits

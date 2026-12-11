@@ -10,8 +10,9 @@ from pathlib import Path
 
 from .config import ROOT
 
-TEAM_FILE = ROOT / "team" / "team.md"
-IDEAS_DIR = ROOT / "team" / "ideas"
+TEAM_DIR = Path(os.environ.get("TEAM_DIR", ROOT / "team"))
+TEAM_FILE = TEAM_DIR / "team.md"
+IDEAS_DIR = TEAM_DIR / "ideas"
 
 
 def free_llm():
