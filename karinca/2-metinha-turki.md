@@ -6,7 +6,7 @@
 > Merhaba, Oto Karınca'ya hoş geldiniz! 🐜 Parça fiyatı için lütfen aracınızın **marka, model, yıl** ve mümkünse **şasi numarasını** (ruhsatın E bölümü) ve ihtiyacınız olan parçayı yazın. En kısa sürede dönüş yapacağız.
 
 ## پیام خارج از ساعت کاری (Away message)
-> Merhaba, şu an mesai saatleri dışındayız. Mesajınızı aldık, ilk iş günü size dönüş yapacağız. Acil durumlar için: 0212 687 05 07
+> Merhaba, şu an mesai saatleri dışındayız. Mesajınızı aldık, ilk iş günü size dönüş yapacağız. Acil durumlar için: 0212 687 05 07 (sabit hat)
 
 ## جواب‌های سریع (Quick replies)
 - **/sasi**: «Doğru parçayı bulabilmemiz için şasi numaranızı yazar mısınız? Ruhsatın E bölümünde 17 haneli olarak yazıyor. Fotoğrafını da gönderebilirsiniz.»
@@ -22,7 +22,7 @@
 > 🐜 Oto Karınca · Avcılar
 > Her marka araç için doğru parça + garantili montaj
 > 🔧 Bakım · Fren · Kaporta · Yedek parça
-> 📲 Parça talebi için WhatsApp 👇
+> 📲 Parça talebi: WhatsApp 0538 920 38 14 👇
 
 ## ایده‌ی ۵ پست اول
 1. **معرفی:** «Biz kimiz?» با ویدیوی ۱۵ ثانیه‌ای از کارگاه و تیم.
