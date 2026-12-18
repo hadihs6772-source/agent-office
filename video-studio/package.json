@@ -1,0 +1,9 @@
+{
+  "name": "video-studio",
+  "private": true,
+  "type": "module",
+  "description": "Pixel-art explainer video pipeline: script -> shots.json -> pixel art -> PixiJS -> FFmpeg",
+  "dependencies": {
+    "pixi.js": "^8.6.0"
+  }
+}
